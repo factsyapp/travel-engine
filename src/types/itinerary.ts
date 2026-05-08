@@ -5,8 +5,13 @@ export interface TripPreferences {
   destination: string;
   numDays: number;
   numTravelers: number;
+  startDate?: string;
+  endDate?: string;
   budgetTier: BudgetTier;
   vibes: VibeTag[];
+  pace: "relaxed" | "balanced" | "packed";
+  mustInclude?: string;
+  avoid?: string;
   customInstructions?: string;
 }
 

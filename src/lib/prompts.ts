@@ -1,15 +1,22 @@
 import { TripPreferences, Itinerary } from "@/types/itinerary";
 
 export function buildGeneratePrompt(prefs: TripPreferences): string {
+  const activityCount =
+    prefs.pace === "relaxed" ? "3" : prefs.pace === "packed" ? "6+" : "4–5";
+
   return `You are an expert travel planner. Create a detailed ${prefs.numDays}-day itinerary for ${prefs.numTravelers} traveler(s) to ${prefs.destination}.
 
 PREFERENCES:
 - Budget tier: ${prefs.budgetTier} (budget = under $80/day/person, mid = $80-200, luxury = $200+)
 - Vibes: ${prefs.vibes.join(", ")}
-${prefs.customInstructions ? `- Custom instructions: ${prefs.customInstructions}` : ""}
+- Pace: ${prefs.pace} — target ${activityCount} activities per day (meals count as activities)
+${prefs.startDate ? `- Travel dates: ${prefs.startDate} to ${prefs.endDate}` : ""}
+${prefs.mustInclude ? `- MUST INCLUDE (non-negotiable): ${prefs.mustInclude}` : ""}
+${prefs.avoid ? `- AVOID (never include): ${prefs.avoid}` : ""}
+${prefs.customInstructions ? `- Additional instructions: ${prefs.customInstructions}` : ""}
 
 REQUIREMENTS:
-- 4-6 activities per day, including meals
+- ${activityCount} activities per day total (including meals)
 - Each activity must have realistic lat/lng coordinates for the actual location (be accurate — these will render on a map)
 - Activities within a day should be geographically clustered to minimize travel time
 - Time slots must be sequential and realistic (no overlaps, allow travel time between activities)
