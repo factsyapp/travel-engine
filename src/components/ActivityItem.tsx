@@ -1,8 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Activity } from "@/types/itinerary";
-import { Utensils, Camera, Plane, Bed, MapPin } from "lucide-react";
+import { Utensils, Camera, Plane, Bed, MapPin, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useStore } from "@/lib/store";
+import { formatINR } from "@/lib/format";
+import LocalIntelligenceRow from "@/components/itinerary/LocalIntelligenceRow";
 
 const CATEGORY_ICONS = {
   food: Utensils,
@@ -17,9 +20,27 @@ interface Props {
   dayNumber: number;
 }
 
+function getBookabilityUrl(activity: Activity, destination: string): string {
+  const q = encodeURIComponent(`${activity.placeName} ${destination}`);
+  const dest = encodeURIComponent(destination);
+  switch (activity.category) {
+    case "food":
+    case "attraction":
+    case "activity":
+    case "transport":
+      return `https://www.google.com/maps/search/?api=1&query=${q}`;
+    case "rest":
+      return `https://www.booking.com/searchresults.html?ss=${dest}`;
+    default:
+      return `https://www.google.com/maps/search/?api=1&query=${q}`;
+  }
+}
+
 export default function ActivityItem({ activity, dayNumber: _dayNumber }: Props) {
   const [pulsing, setPulsing] = useState(activity.isUpdated ?? false);
   const timerRef = useRef<ReturnType<typeof setTimeout>>(null);
+  const { prefs } = useStore();
+  const destination = prefs?.destination ?? "";
 
   useEffect(() => {
     if (activity.isUpdated) {
@@ -62,11 +83,26 @@ export default function ActivityItem({ activity, dayNumber: _dayNumber }: Props)
         >
           {activity.description}
         </p>
+        <LocalIntelligenceRow
+          bestTimeToVisit={activity.bestTimeToVisit}
+          crowdLevel={activity.crowdLevel}
+          localTip={activity.localTip}
+        />
       </div>
 
       <div className="flex flex-col items-end gap-1 shrink-0">
         <Icon className="w-3.5 h-3.5 text-slate-400" />
-        <span className="text-xs text-slate-500">${activity.estimatedCost}</span>
+        <span className="text-xs text-slate-500">{formatINR(activity.estimatedCost)}</span>
+        <a
+          href={getBookabilityUrl(activity, destination)}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          className="inline-flex items-center gap-0.5 text-xs text-slate-400 hover:text-indigo-600 transition-colors mt-1"
+        >
+          Find
+          <ExternalLink className="w-2.5 h-2.5" />
+        </a>
       </div>
     </div>
   );
