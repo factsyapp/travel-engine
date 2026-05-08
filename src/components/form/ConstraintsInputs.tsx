@@ -22,7 +22,7 @@ export default function ConstraintsInputs({
           placeholder="Sintra, fado dinner"
           value={mustInclude}
           onChange={(e) => onMustIncludeChange(e.target.value)}
-          className="w-full h-10 px-0 border-0 border-b border-rule bg-transparent text-sm text-ink placeholder:text-ink-muted/50 outline-none transition-colors focus:border-accent"
+          className="w-full h-11 px-4 rounded-xl border border-rule bg-surface text-sm text-ink placeholder:text-ink-muted/50 outline-none transition-all focus:border-ink focus:shadow-[0_0_0_2px_rgba(34,34,34,0.1)]"
         />
       </div>
       <div className="space-y-2">
@@ -32,7 +32,7 @@ export default function ConstraintsInputs({
           placeholder="Crowds, seafood"
           value={avoid}
           onChange={(e) => onAvoidChange(e.target.value)}
-          className="w-full h-10 px-0 border-0 border-b border-rule bg-transparent text-sm text-ink placeholder:text-ink-muted/50 outline-none transition-colors focus:border-accent"
+          className="w-full h-11 px-4 rounded-xl border border-rule bg-surface text-sm text-ink placeholder:text-ink-muted/50 outline-none transition-all focus:border-ink focus:shadow-[0_0_0_2px_rgba(34,34,34,0.1)]"
         />
       </div>
     </div>

@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  /* Brand surfaces (warm editorial palette) */
+  /* Clean, Airbnb-inspired surface palette */
   --color-paper: var(--paper);
   --color-paper-deep: var(--paper-deep);
   --color-surface: var(--surface);
@@ -16,7 +16,7 @@
   --color-rule: var(--rule);
   --color-rule-strong: var(--rule-strong);
 
-  /* Single accent: terracotta */
+  /* Accent: Airbnb coral/rose */
   --color-accent: var(--accent);
   --color-accent-deep: var(--accent-deep);
   --color-accent-soft: var(--accent-soft);
@@ -32,13 +32,13 @@
   --color-slate-blue: var(--slate-blue);
   --color-slate-blue-soft: var(--slate-blue-soft);
 
-  /* shadcn surface tokens — remapped to warm palette */
+  /* shadcn surface tokens — remapped to clean palette */
   --color-background: var(--paper);
   --color-foreground: var(--ink);
   --font-sans: var(--font-inter), var(--font-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-fraunces);
-  --font-display: var(--font-fraunces);
+  --font-heading: var(--font-inter);
+  --font-display: var(--font-inter);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -76,42 +76,41 @@
   --radius-3xl: 1.5rem;
   --radius-4xl: 2rem;
 
-  /* Editorial easing */
+  /* Smooth easing */
   --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-soft: cubic-bezier(0.4, 0, 0.6, 0.4);
 }
 
 :root {
-  /* === Wayfind warm editorial palette === */
-  /* Paper background — slightly warmer than #FBF7EE */
-  --paper: oklch(0.974 0.013 80);
-  --paper-deep: oklch(0.952 0.018 76);
-  --surface: oklch(1 0 0);
-  --surface-strong: oklch(0.965 0.013 78);
+  /* === Clean white palette (Airbnb-inspired) === */
+  --paper: #FFFFFF;
+  --paper-deep: #F7F7F7;
+  --surface: #FFFFFF;
+  --surface-strong: #F0F0F0;
 
-  --ink: oklch(0.18 0.012 56);
-  --ink-soft: oklch(0.42 0.012 60);
-  --ink-muted: oklch(0.62 0.012 70);
-  --rule: oklch(0.91 0.012 76);
-  --rule-strong: oklch(0.84 0.014 72);
+  --ink: #222222;
+  --ink-soft: #484848;
+  --ink-muted: #717171;
+  --rule: #EBEBEB;
+  --rule-strong: #DDDDDD;
 
-  /* Accent — burnt terracotta */
-  --accent: oklch(0.58 0.16 38);
-  --accent-deep: oklch(0.49 0.16 36);
-  --accent-soft: oklch(0.94 0.04 50);
-  --accent-tint: oklch(0.88 0.07 50);
+  /* Accent — Airbnb coral/rose */
+  --accent: #FF385C;
+  --accent-deep: #E31C5F;
+  --accent-soft: #FFF0F3;
+  --accent-tint: #FFE0E6;
 
   /* Status (muted) */
-  --sage: oklch(0.5 0.06 150);
-  --sage-soft: oklch(0.94 0.025 150);
-  --ochre: oklch(0.6 0.11 75);
-  --ochre-soft: oklch(0.95 0.04 80);
-  --rose-dust: oklch(0.55 0.11 22);
-  --rose-dust-soft: oklch(0.94 0.03 22);
-  --slate-blue: oklch(0.5 0.05 240);
-  --slate-blue-soft: oklch(0.94 0.02 240);
+  --sage: #008A05;
+  --sage-soft: #E6F5E6;
+  --ochre: #C17900;
+  --ochre-soft: #FFF3E0;
+  --rose-dust: #C13515;
+  --rose-dust-soft: #FFEAE5;
+  --slate-blue: #4A6FA5;
+  --slate-blue-soft: #E8EFF8;
 
-  /* shadcn semantic tokens — remap to warm palette */
+  /* shadcn semantic tokens — remap to clean palette */
   --background: var(--paper);
   --foreground: var(--ink);
   --card: var(--surface);
@@ -119,12 +118,12 @@
   --popover: var(--surface);
   --popover-foreground: var(--ink);
   --primary: var(--ink);
-  --primary-foreground: var(--paper);
+  --primary-foreground: #FFFFFF;
   --secondary: var(--surface-strong);
   --secondary-foreground: var(--ink);
   --muted: var(--surface-strong);
   --muted-foreground: var(--ink-muted);
-  --accent-foreground: oklch(0.99 0 0);
+  --accent-foreground: #FFFFFF;
   --destructive: var(--rose-dust);
   --border: var(--rule);
   --input: var(--rule);
@@ -167,13 +166,13 @@
   html {
     font-family: var(--font-inter), system-ui, sans-serif;
   }
-  /* Editorial display defaults */
+  /* Display headings — now use Inter (no serif) */
   .font-display,
   h1.font-display,
   h2.font-display,
   h3.font-display {
-    font-family: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
-    font-feature-settings: "ss01", "ss02";
+    font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+    font-weight: 600;
     letter-spacing: -0.02em;
   }
   /* Numerals: tabular alignment for prices/times */
@@ -183,41 +182,39 @@
   /* Selection */
   ::selection {
     background: var(--accent);
-    color: var(--paper);
+    color: white;
   }
-  /* Scrollbar — minimal, warm */
+  /* Scrollbar — minimal, clean */
   ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 8px;
+    height: 8px;
   }
   ::-webkit-scrollbar-track {
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: oklch(0.85 0.012 76);
+    background: #DDDDDD;
     border-radius: 999px;
     border: 2px solid var(--paper);
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: oklch(0.75 0.012 70);
+    background: #BBBBBB;
   }
 }
 
 @layer components {
-  /* "Paper-card" — primary card surface */
+  /* Card surfaces */
   .paper-card {
     background: var(--surface);
     border: 1px solid var(--rule);
-    border-radius: 1rem;
-    box-shadow: 0 1px 0 rgba(20, 18, 14, 0.04);
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
   }
   .paper-card-elevated {
     background: var(--surface);
     border: 1px solid var(--rule);
-    border-radius: 1rem;
-    box-shadow:
-      0 1px 0 rgba(20, 18, 14, 0.04),
-      0 6px 16px -8px rgba(20, 18, 14, 0.06);
+    border-radius: 12px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04), 0 6px 20px rgba(0, 0, 0, 0.06);
   }
 
   /* Hairline divider */
@@ -226,17 +223,17 @@
     background: var(--rule);
   }
 
-  /* Caption / label small caps */
+  /* Label — clean uppercase tracking */
   .label-cap {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     line-height: 1;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--ink-muted);
-    font-weight: 500;
+    font-weight: 600;
   }
 
-  /* Editorial accent chip — used at MOST once per screen */
+  /* Accent dot with pulse for "live" indicators */
   .accent-dot {
     position: relative;
     display: inline-block;
@@ -262,10 +259,10 @@
 
   /* Reveal animation */
   .wf-reveal {
-    animation: wf-reveal 500ms var(--ease-soft) both;
+    animation: wf-reveal 400ms var(--ease-soft) both;
   }
   @keyframes wf-reveal {
-    from { opacity: 0; transform: translateY(6px); }
+    from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
   }
 
@@ -274,7 +271,7 @@
     100% { transform: translateX(100%); }
   }
 
-  /* Slow ink-line ticking (used in loading states) */
+  /* Slow tick loader dots */
   @keyframes wf-tick {
     0%, 20%, 100% { opacity: 0.25; }
     50% { opacity: 1; }

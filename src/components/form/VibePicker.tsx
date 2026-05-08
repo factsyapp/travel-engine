@@ -17,11 +17,11 @@ export default function VibePicker({ value, onChange }: Props) {
   }
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-2">
       <div className="flex items-center justify-between">
         <label className="label-cap block">Vibe</label>
-        <span className="text-[0.7rem] italic text-ink-muted">
-          {value.length} of 4
+        <span className="text-xs text-ink-muted">
+          {value.length}/4
         </span>
       </div>
       <div className="flex flex-wrap gap-1.5">
@@ -34,12 +34,12 @@ export default function VibePicker({ value, onChange }: Props) {
               type="button"
               onClick={() => toggle(vibe)}
               disabled={maxed}
-              className={`px-3.5 py-1.5 rounded-full text-sm transition-all duration-200 ${
+              className={`px-3 py-1 rounded-full text-xs font-medium transition-all duration-200 ${
                 selected
-                  ? "bg-ink text-paper border border-ink"
+                  ? "bg-ink text-white"
                   : maxed
-                  ? "bg-transparent border border-rule text-ink-muted/50 cursor-not-allowed"
-                  : "bg-transparent border border-rule text-ink-soft hover:border-ink-soft hover:text-ink"
+                  ? "bg-paper-deep border border-rule text-ink-muted/40 cursor-not-allowed"
+                  : "bg-paper-deep border border-rule text-ink-soft hover:border-ink-soft hover:text-ink"
               }`}
             >
               {label}

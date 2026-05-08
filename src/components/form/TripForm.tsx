@@ -3,7 +3,6 @@ import { useState } from "react";
 import type { DateRange } from "react-day-picker";
 import { useStore } from "@/lib/store";
 import type { TripPreferences, BudgetTier, VibeTag } from "@/types/itinerary";
-import HeroSection from "./HeroSection";
 import DestinationInput from "./DestinationInput";
 import Stepper from "./Stepper";
 import DateRangePicker from "./DateRangePicker";
@@ -30,6 +29,7 @@ export default function TripForm() {
   const [mustInclude, setMustInclude] = useState("");
   const [avoid, setAvoid] = useState("");
   const [customInstructions, setCustomInstructions] = useState("");
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
   const datesSet = Boolean(dateRange?.from && dateRange?.to);
   const canSubmit = destination.trim().length > 0 && vibes.length > 0;
@@ -83,7 +83,6 @@ export default function TripForm() {
       setItinerary(itinerary);
       setSelectedDay(1);
 
-      // Fire-and-forget weather fetch (don't await — don't block the UI)
       setWeatherLoading(true);
       fetch("/api/weather", {
         method: "POST",
@@ -115,83 +114,90 @@ export default function TripForm() {
   if (loading) return <LoadingState />;
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-12">
-      <HeroSection />
-
-      {/* Section: the trip itself */}
-      <section className="space-y-7">
-        <DestinationInput value={destination} onChange={setDestination} />
-
-        <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_1.5fr] gap-5">
-          <Stepper
-            label="Days"
-            value={numDays}
-            min={1}
-            max={14}
-            onChange={handleDaysChange}
-            disabled={datesSet}
-            note={datesSet ? "Set by dates" : undefined}
-          />
-          <Stepper
-            label="Travelers"
-            value={numTravelers}
-            min={1}
-            max={10}
-            onChange={handleTravelersChange}
-          />
-          <DateRangePicker dateRange={dateRange} onChange={handleDateChange} />
-        </div>
-      </section>
-
-      {/* Editorial divider */}
-      <div className="flex items-center gap-4">
-        <span className="h-px flex-1 bg-rule" />
-        <span className="label-cap text-ink-muted">The shape of it</span>
-        <span className="h-px flex-1 bg-rule" />
+    <form onSubmit={handleSubmit} className="space-y-5 max-w-lg">
+      {/* Hero text — compact */}
+      <div className="space-y-1">
+        <h1 className="text-2xl font-bold tracking-tight text-ink">
+          Where do you want to go?
+        </h1>
+        <p className="text-sm text-ink-muted">
+          Tell us your destination and we&apos;ll craft your perfect itinerary.
+        </p>
       </div>
 
-      {/* Section: preferences */}
-      <section className="space-y-7">
-        <BudgetSelector
-          value={budgetTier}
-          onChange={(tier) => {
-            setBudgetTier(tier);
-            if (!budgetTouched)
-              setBudgetTotal(numDays * numTravelers * TIER_MIDPOINTS[tier]);
-          }}
-          budgetTotal={budgetTotal}
-          onBudgetTotalChange={setBudgetTotal}
-          numDays={numDays}
-          numTravelers={numTravelers}
-          budgetTouched={budgetTouched}
-          onBudgetTouched={() => setBudgetTouched(true)}
+      {/* Destination */}
+      <DestinationInput value={destination} onChange={setDestination} />
+
+      {/* Days + Travelers + Dates — one compact row */}
+      <div className="grid grid-cols-[1fr_1fr_1.5fr] gap-3">
+        <Stepper
+          label="Days"
+          value={numDays}
+          min={1}
+          max={14}
+          onChange={handleDaysChange}
+          disabled={datesSet}
+          note={datesSet ? "Set by dates" : undefined}
         />
-
-        <div className="grid grid-cols-1 md:grid-cols-[1.6fr_1fr] gap-7">
-          <VibePicker value={vibes} onChange={setVibes} />
-          <PaceSelector value={pace} onChange={setPace} />
-        </div>
-      </section>
-
-      {/* Editorial divider */}
-      <div className="flex items-center gap-4">
-        <span className="h-px flex-1 bg-rule" />
-        <span className="label-cap text-ink-muted">Fine print</span>
-        <span className="h-px flex-1 bg-rule" />
+        <Stepper
+          label="Travelers"
+          value={numTravelers}
+          min={1}
+          max={10}
+          onChange={handleTravelersChange}
+        />
+        <DateRangePicker dateRange={dateRange} onChange={handleDateChange} />
       </div>
 
-      <section className="space-y-6">
-        <ConstraintsInputs
-          mustInclude={mustInclude}
-          avoid={avoid}
-          onMustIncludeChange={setMustInclude}
-          onAvoidChange={setAvoid}
-        />
-        <CustomInstructions
-          value={customInstructions}
-          onChange={setCustomInstructions}
-        />
-      </section>
+      {/* Budget — compact */}
+      <BudgetSelector
+        value={budgetTier}
+        onChange={(tier) => {
+          setBudgetTier(tier);
+          if (!budgetTouched)
+            setBudgetTotal(numDays * numTravelers * TIER_MIDPOINTS[tier]);
+        }}
+        budgetTotal={budgetTotal}
+        onBudgetTotalChange={setBudgetTotal}
+        numDays={numDays}
+        numTravelers={numTravelers}
+        budgetTouched={budgetTouched}
+        onBudgetTouched={() => setBudgetTouched(true)}
+      />
+
+      {/* Vibe + Pace inline */}
+      <div className="grid grid-cols-[1.6fr_1fr] gap-4">
+        <VibePicker value={vibes} onChange={setVibes} />
+        <PaceSelector value={pace} onChange={setPace} />
+      </div>
+
+      {/* Advanced options — collapsed by default */}
+      <div>
+        <button
+          type="button"
+          onClick={() => setShowAdvanced((v) => !v)}
+          className="text-sm text-ink-muted hover:text-ink flex items-center gap-1.5 transition-colors"
+        >
+          <span className={`inline-block w-4 h-4 border border-rule rounded flex items-center justify-center text-[10px] transition-transform ${showAdvanced ? "rotate-180" : ""}`}>
+            ▾
+          </span>
+          {showAdvanced ? "Hide" : "Add"} notes &amp; preferences
+        </button>
+        {showAdvanced && (
+          <div className="space-y-4 mt-4 wf-reveal">
+            <ConstraintsInputs
+              mustInclude={mustInclude}
+              avoid={avoid}
+              onMustIncludeChange={setMustInclude}
+              onAvoidChange={setAvoid}
+            />
+            <CustomInstructions
+              value={customInstructions}
+              onChange={setCustomInstructions}
+            />
+          </div>
+        )}
+      </div>
 
       <SubmitButton disabled={!canSubmit} />
     </form>

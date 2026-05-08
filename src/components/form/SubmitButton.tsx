@@ -7,25 +7,25 @@ interface Props {
 
 export default function SubmitButton({ disabled }: Props) {
   return (
-    <div className="space-y-3 pt-2">
+    <div className="space-y-2">
       <button
         type="submit"
         disabled={disabled}
-        className={`group w-full h-14 rounded-2xl text-[0.95rem] font-medium tracking-[-0.005em] flex items-center justify-center gap-2 transition-all duration-300 ${
+        className={`group w-full h-12 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all duration-200 ${
           disabled
-            ? "bg-paper-deep text-ink-muted/60 cursor-not-allowed border border-rule"
-            : "bg-ink text-paper hover:bg-accent hover:scale-[1.005] active:scale-[0.995] shadow-[0_1px_0_rgba(20,18,14,0.04),0_8px_24px_-12px_rgba(20,18,14,0.4)] hover:shadow-[0_1px_0_rgba(20,18,14,0.04),0_12px_28px_-12px_rgba(181,86,42,0.5)]"
+            ? "bg-paper-deep text-ink-muted/50 cursor-not-allowed border border-rule"
+            : "bg-accent text-white hover:bg-accent-deep active:scale-[0.99] shadow-sm hover:shadow-md"
         }`}
       >
-        <span>Draft my trip</span>
+        <span>Plan my trip</span>
         <ArrowRight
-          className={`w-4 h-4 transition-transform duration-300 ${
+          className={`w-4 h-4 transition-transform duration-200 ${
             disabled ? "" : "group-hover:translate-x-0.5"
           }`}
         />
       </button>
-      <p className="text-center text-[0.75rem] italic text-ink-muted">
-        Around ten seconds. Nothing's saved until you keep it.
+      <p className="text-center text-xs text-ink-muted">
+        Takes about 10 seconds · Nothing is saved until you keep it
       </p>
     </div>
   );

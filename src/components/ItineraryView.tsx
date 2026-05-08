@@ -56,60 +56,57 @@ export default function ItineraryView() {
   const dateRangeText = formatDateRange(prefs?.startDate, prefs?.endDate);
 
   return (
-    <div className="relative space-y-7">
+    <div className="relative space-y-6">
       {/* Loading overlay during disrupt */}
       {loading && (
-        <div className="absolute inset-0 bg-paper/80 backdrop-blur-[1px] z-10 flex items-center justify-center rounded-2xl">
+        <div className="absolute inset-0 bg-white/80 backdrop-blur-sm z-10 flex items-center justify-center rounded-xl">
           <div className="paper-card-elevated px-6 py-4 flex items-center gap-3 wf-reveal">
             <span className="flex items-center gap-1">
-              <span className="size-1 rounded-full bg-ink wf-tick" />
-              <span className="size-1 rounded-full bg-ink wf-tick-2" />
-              <span className="size-1 rounded-full bg-ink wf-tick-3" />
+              <span className="size-1.5 rounded-full bg-ink wf-tick" />
+              <span className="size-1.5 rounded-full bg-ink wf-tick-2" />
+              <span className="size-1.5 rounded-full bg-ink wf-tick-3" />
             </span>
-            <span className="text-sm italic text-ink">
-              {loadingMessage || "Adapting…"}
+            <span className="text-sm text-ink">
+              {loadingMessage || "Updating itinerary…"}
             </span>
           </div>
         </div>
       )}
 
-      {/* === Masthead === */}
-      <header className="space-y-4">
-        <div className="flex items-baseline justify-between gap-3 flex-wrap">
-          <span className="label-cap">An itinerary</span>
+      {/* === Header === */}
+      <header className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-2xl font-semibold tracking-tight text-ink">
+            {itinerary.destination}
+          </h2>
           {dateRangeText && (
-            <span className="font-mono tabular text-[0.7rem] text-ink-muted">
+            <span className="text-sm text-ink-muted tabular">
               {dateRangeText}
             </span>
           )}
         </div>
 
-        <h2 className="font-display italic font-light text-[3rem] leading-[1] tracking-[-0.03em] text-ink">
-          {itinerary.destination}
-        </h2>
-
-        <div className="flex items-center gap-2 text-[0.78rem] text-ink-muted font-mono tabular">
+        <div className="flex items-center gap-3 text-sm text-ink-muted">
           <span>
             {itinerary.totalDays} day{itinerary.totalDays !== 1 ? "s" : ""}
           </span>
-          <span aria-hidden className="text-rule-strong">·</span>
+          <span className="text-rule-strong">·</span>
           <span>
             {prefs?.numTravelers ?? 1} traveler
             {(prefs?.numTravelers ?? 1) !== 1 ? "s" : ""}
           </span>
-          <span aria-hidden className="text-rule-strong">·</span>
-          <span className="not-italic">
+          <span className="text-rule-strong">·</span>
+          <span className="capitalize">
             {prefs?.pace ?? "balanced"} pace
           </span>
         </div>
 
-        <p className="text-[0.95rem] text-ink-soft leading-relaxed pt-2 border-t border-rule">
-          <span className="font-display italic text-ink mr-1">¶</span>
+        <p className="text-sm text-ink-soft leading-relaxed border-t border-rule pt-3">
           {itinerary.summary}
         </p>
       </header>
 
-      {/* === Now banner — only when dates are set === */}
+      {/* === Now banner === */}
       <NowBanner
         nowContext={nowContext}
         totalDays={itinerary.totalDays}
@@ -118,8 +115,8 @@ export default function ItineraryView() {
         endDate={prefs?.endDate}
       />
 
-      {/* === Budget + Booking actions side by side === */}
-      <div className="space-y-6">
+      {/* === Budget + Booking actions === */}
+      <div className="space-y-4">
         {itinerary.budgetTotal && itinerary.budgetTotal > 0 && (
           <BudgetProgressBar
             budgetTotal={itinerary.budgetTotal}
@@ -136,9 +133,9 @@ export default function ItineraryView() {
 
       {/* === Last disruption notice === */}
       {itinerary.lastDisruption && (
-        <div className="border-l-2 border-accent pl-4 py-1 wf-reveal">
-          <span className="label-cap text-accent">Adapted</span>
-          <p className="text-[0.85rem] italic text-ink-soft mt-1 leading-snug">
+        <div className="border-l-2 border-accent pl-4 py-2 wf-reveal bg-accent-soft/30 rounded-r-lg">
+          <span className="text-xs font-semibold uppercase tracking-wide text-accent">Adapted</span>
+          <p className="text-sm text-ink-soft mt-1 leading-snug">
             {itinerary.lastDisruption}
           </p>
         </div>
@@ -147,7 +144,7 @@ export default function ItineraryView() {
       {/* === Days === */}
       <div className="space-y-3">
         <div className="flex items-center gap-3 mb-1">
-          <span className="label-cap">The days</span>
+          <span className="text-sm font-semibold text-ink">Your itinerary</span>
           <span className="h-px flex-1 bg-rule" />
         </div>
         {itinerary.days.map((day) => (
@@ -163,10 +160,10 @@ export default function ItineraryView() {
         ))}
       </div>
 
-      {/* Colophon */}
-      <footer className="pt-4 border-t border-rule">
-        <p className="text-[0.7rem] italic text-ink-muted text-center font-mono tabular">
-          Drafted{" "}
+      {/* Footer */}
+      <footer className="pt-3 border-t border-rule">
+        <p className="text-xs text-ink-muted text-center tabular">
+          Generated{" "}
           {new Date(itinerary.generatedAt).toLocaleString("en-US", {
             month: "short",
             day: "numeric",

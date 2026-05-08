@@ -44,42 +44,42 @@ export default function DayCard({
   return (
     <article
       onClick={() => setSelectedDay(day.dayNumber)}
-      className={`group/day relative cursor-pointer rounded-2xl bg-surface transition-all duration-300 overflow-hidden ${
+      className={`group/day relative cursor-pointer rounded-xl bg-surface transition-all duration-200 overflow-hidden ${
         isSelected
-          ? "border border-rule-strong shadow-[0_1px_0_rgba(20,18,14,0.04),0_8px_24px_-12px_rgba(20,18,14,0.08)]"
-          : "border border-rule hover:border-rule-strong"
+          ? "border border-ink/20 shadow-md"
+          : "border border-rule hover:border-rule-strong hover:shadow-sm"
       }`}
     >
-      {/* Top hairline accent */}
+      {/* Left accent bar */}
       <span
         aria-hidden
-        className="absolute inset-x-0 top-0 h-[2px] transition-opacity"
+        className="absolute left-0 top-0 bottom-0 w-1 rounded-l-xl transition-opacity"
         style={{
           background: isToday ? "var(--accent)" : color.hex,
-          opacity: isSelected || isToday ? 1 : 0.35,
+          opacity: isSelected || isToday ? 1 : 0.3,
         }}
       />
 
-      <header className="px-5 pt-5 pb-3 flex items-start gap-4">
-        {/* Day numeral */}
-        <div className="flex flex-col items-center gap-0.5 shrink-0 pt-1">
+      <header className="px-5 pt-4 pb-3 flex items-start gap-4 ml-1">
+        {/* Day number */}
+        <div className="flex flex-col items-center gap-0.5 shrink-0 pt-0.5">
           <span
-            className="font-display italic font-medium text-[2.4rem] leading-none tracking-[-0.04em]"
+            className="text-2xl font-bold tabular"
             style={{ color: color.hex }}
           >
             {day.dayNumber}
           </span>
-          <span className="label-cap text-ink-muted">day</span>
+          <span className="text-[0.65rem] uppercase tracking-wider font-medium text-ink-muted">day</span>
         </div>
 
         {/* Theme + meta */}
-        <div className="flex-1 min-w-0 space-y-2">
-          <div className="flex items-baseline gap-2.5 flex-wrap">
-            <h3 className="font-display text-[1.2rem] leading-tight tracking-[-0.015em] text-ink truncate">
+        <div className="flex-1 min-w-0 space-y-1.5">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h3 className="font-semibold text-base text-ink truncate">
               {day.theme}
             </h3>
             {isToday && (
-              <span className="inline-flex items-center gap-1.5 label-cap text-accent shrink-0">
+              <span className="inline-flex items-center gap-1 text-[0.65rem] uppercase tracking-wider font-semibold text-accent shrink-0">
                 <span className="accent-dot" aria-hidden />
                 Today
               </span>
@@ -87,7 +87,7 @@ export default function DayCard({
           </div>
 
           {/* Meta line */}
-          <div className="flex items-center flex-wrap gap-x-3 gap-y-1 text-[0.78rem]">
+          <div className="flex items-center flex-wrap gap-x-2.5 gap-y-1 text-xs text-ink-muted">
             {weatherLoading && !dayWeather && (
               <Skeleton className="h-3.5 w-10 rounded-full" />
             )}
@@ -98,32 +98,32 @@ export default function DayCard({
             )}
 
             {dayWeather && day.totalTravelMinutes !== undefined && (
-              <span aria-hidden className="text-rule-strong">·</span>
+              <span className="text-rule-strong">·</span>
             )}
 
             {day.totalTravelMinutes !== undefined && (
-              <span className="inline-flex items-center gap-1 text-ink-muted font-mono tabular">
+              <span className="inline-flex items-center gap-1 tabular">
                 <Route className="w-3 h-3" />
                 {formatTravelTime(day.totalTravelMinutes)}
               </span>
             )}
 
             {(dayWeather || day.totalTravelMinutes !== undefined) && (
-              <span aria-hidden className="text-rule-strong">·</span>
+              <span className="text-rule-strong">·</span>
             )}
 
-            <span className="text-ink-muted font-mono tabular">
+            <span className="tabular">
               {formatINR(day.totalEstimatedCost)}
             </span>
 
-            <span aria-hidden className="text-rule-strong">·</span>
+            <span className="text-rule-strong">·</span>
 
-            <span className="text-ink-muted">
+            <span>
               {day.activities.length} stop{day.activities.length !== 1 ? "s" : ""}
             </span>
 
             {(isOverShare || isHighTravel) && (
-              <span className="ml-auto flex items-center gap-2.5">
+              <span className="ml-auto flex items-center gap-2">
                 {isOverShare && (
                   <span
                     className="inline-flex items-center gap-1 text-ochre"
@@ -134,7 +134,7 @@ export default function DayCard({
                     )}.`}
                   >
                     <AlertTriangle className="w-3 h-3" />
-                    <span className="text-[0.7rem] italic">over share</span>
+                    <span className="text-[0.65rem] font-medium">over budget</span>
                   </span>
                 )}
                 {isHighTravel && (
@@ -143,7 +143,7 @@ export default function DayCard({
                     title="Over 2 hours of transit today — consider trimming."
                   >
                     <AlertTriangle className="w-3 h-3" />
-                    <span className="text-[0.7rem] italic">heavy transit</span>
+                    <span className="text-[0.65rem] font-medium">heavy transit</span>
                   </span>
                 )}
               </span>
@@ -152,14 +152,14 @@ export default function DayCard({
         </div>
 
         <ChevronDown
-          className={`w-4 h-4 text-ink-muted shrink-0 mt-1 transition-transform duration-300 ${
+          className={`w-4 h-4 text-ink-muted shrink-0 mt-1 transition-transform duration-200 ${
             isSelected ? "rotate-180" : "rotate-0"
           }`}
         />
       </header>
 
       {isSelected && (
-        <div className="px-5 pb-5 wf-reveal">
+        <div className="px-5 pb-5 ml-1 wf-reveal">
           <div className="rule-h mb-4" />
           <div className="relative">
             {day.activities.map((activity, i) => (

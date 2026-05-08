@@ -35,18 +35,18 @@ export default function Stepper({
   return (
     <div className={`space-y-2 ${disabled ? "opacity-50" : ""}`}>
       <label className="label-cap block">{label}</label>
-      <div className="flex items-center justify-between gap-2 h-12 px-1.5 rounded-xl border border-rule bg-surface">
+      <div className="flex items-center justify-between gap-2 h-11 px-2 rounded-xl border border-rule bg-surface">
         <button
           type="button"
           onClick={() => step(-1)}
           disabled={disabled || value <= min}
           aria-label={`Decrease ${label}`}
-          className="size-9 flex items-center justify-center rounded-lg text-ink-muted hover:text-ink hover:bg-paper-deep disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
+          className="size-8 flex items-center justify-center rounded-full text-ink-muted hover:text-ink hover:bg-paper-deep disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
         >
-          <Minus className="w-3.5 h-3.5" />
+          <Minus className="w-4 h-4" />
         </button>
         <span
-          className={`flex-1 text-center font-mono tabular text-base text-ink select-none transition-transform duration-150 ${
+          className={`flex-1 text-center font-medium text-lg text-ink select-none transition-transform duration-150 tabular ${
             pulse ? "scale-115" : "scale-100"
           }`}
         >
@@ -57,12 +57,12 @@ export default function Stepper({
           onClick={() => step(1)}
           disabled={disabled || value >= max}
           aria-label={`Increase ${label}`}
-          className="size-9 flex items-center justify-center rounded-lg text-ink-muted hover:text-ink hover:bg-paper-deep disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
+          className="size-8 flex items-center justify-center rounded-full text-ink-muted hover:text-ink hover:bg-paper-deep disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
         >
-          <Plus className="w-3.5 h-3.5" />
+          <Plus className="w-4 h-4" />
         </button>
       </div>
-      {note && <p className="text-xs text-ink-muted italic">{note}</p>}
+      {note && <p className="text-xs text-ink-muted">{note}</p>}
     </div>
   );
 }

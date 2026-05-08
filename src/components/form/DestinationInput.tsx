@@ -1,4 +1,5 @@
 "use client";
+import { MapPin } from "lucide-react";
 
 interface Props {
   value: string;
@@ -7,22 +8,25 @@ interface Props {
 
 export default function DestinationInput({ value, onChange }: Props) {
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-2">
       <label
         htmlFor="wf-destination"
         className="label-cap block"
       >
-        Where to
+        Destination
       </label>
-      <input
-        id="wf-destination"
-        type="text"
-        placeholder="Lisbon, Portugal"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        required
-        className="w-full h-14 px-0 border-0 border-b-2 border-rule bg-transparent text-3xl md:text-4xl font-display tracking-[-0.02em] text-ink placeholder:text-ink-muted/40 outline-none transition-colors focus:border-accent focus-visible:ring-0"
-      />
+      <div className="relative">
+        <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-ink-muted" />
+        <input
+          id="wf-destination"
+          type="text"
+          placeholder="Search destinations"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          required
+          className="w-full h-12 pl-12 pr-4 rounded-xl border border-rule bg-surface text-base text-ink placeholder:text-ink-muted/50 outline-none transition-all focus:border-ink focus:shadow-[0_0_0_2px_rgba(34,34,34,0.1)]"
+        />
+      </div>
     </div>
   );
 }
