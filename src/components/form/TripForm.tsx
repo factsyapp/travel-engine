@@ -16,7 +16,7 @@ import SubmitButton from "./SubmitButton";
 import LoadingState from "./LoadingState";
 
 export default function TripForm() {
-  const { loading, setPrefs, setItinerary, setLoading, setSelectedDay } = useStore();
+  const { loading, setPrefs, setItinerary, setLoading, setSelectedDay, setWeather, setWeatherLoading } = useStore();
 
   const [destination, setDestination] = useState("");
   const [numDays, setNumDays] = useState(3);
@@ -82,6 +82,29 @@ export default function TripForm() {
       const itinerary = await res.json();
       setItinerary(itinerary);
       setSelectedDay(1);
+
+      // Fire-and-forget weather fetch (don't await — don't block the UI)
+      setWeatherLoading(true);
+      fetch("/api/weather", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          destination: itinerary.destination,
+          startDate: prefs.startDate,
+          endDate: prefs.endDate,
+          numDays: itinerary.totalDays,
+        }),
+      })
+        .then((r) => r.json())
+        .then((result: any) => {
+          const days = result.days;
+          if (!days?.length) return setWeather(null);
+          const weatherMap: Record<number, any> = {};
+          days.forEach((w: any, i: number) => { weatherMap[i + 1] = w; });
+          setWeather(weatherMap);
+        })
+        .catch(() => setWeather(null))
+        .finally(() => setWeatherLoading(false));
     } catch (err) {
       console.error(err);
     } finally {
