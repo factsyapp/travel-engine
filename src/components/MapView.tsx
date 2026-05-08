@@ -7,7 +7,7 @@ import { dayColor } from "@/lib/constants";
 export default function MapView() {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<google.maps.Map | null>(null);
-  const markersRef = useRef<google.maps.Marker[]>([]);
+  const markersRef = useRef<google.maps.marker.AdvancedMarkerElement[]>([]);
   const polylineRef = useRef<google.maps.Polyline | null>(null);
   const { itinerary, selectedDay } = useStore();
 
@@ -24,6 +24,7 @@ export default function MapView() {
         mapInstanceRef.current = new google.maps.Map(mapRef.current, {
           center: { lat: 20, lng: 0 },
           zoom: 2,
+          mapId: "DEMO_MAP_ID",
           mapTypeControl: false,
           fullscreenControl: false,
           streetViewControl: false,
@@ -31,7 +32,7 @@ export default function MapView() {
       }
 
       // Clear existing markers and polyline
-      markersRef.current.forEach((m) => m.setMap(null));
+      markersRef.current.forEach((m) => { m.map = null; });
       markersRef.current = [];
       if (polylineRef.current) {
         polylineRef.current.setMap(null);
@@ -50,24 +51,20 @@ export default function MapView() {
 
       if (valid.length === 0) return;
 
+      const { AdvancedMarkerElement } = await importLibrary("marker") as google.maps.MarkerLibrary;
       const bounds = new google.maps.LatLngBounds();
 
       valid.forEach((activity, i) => {
         const lat = Number(activity.lat);
         const lng = Number(activity.lng);
 
-        const svgIcon = {
-          url: `data:image/svg+xml,${encodeURIComponent(
-            `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="${color.hex}" stroke="white" stroke-width="2"/><text x="16" y="21" text-anchor="middle" fill="white" font-size="13" font-weight="bold" font-family="Arial,sans-serif">${i + 1}</text></svg>`
-          )}`,
-          scaledSize: new google.maps.Size(32, 32),
-          anchor: new google.maps.Point(16, 16),
-        };
+        const pin = document.createElement("div");
+        pin.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="${color.hex}" stroke="white" stroke-width="2"/><text x="16" y="21" text-anchor="middle" fill="white" font-size="13" font-weight="bold" font-family="Arial,sans-serif">${i + 1}</text></svg>`;
 
-        const marker = new google.maps.Marker({
+        const marker = new AdvancedMarkerElement({
           position: { lat, lng },
           map: mapInstanceRef.current,
-          icon: svgIcon,
+          content: pin,
           title: activity.title,
         });
 
