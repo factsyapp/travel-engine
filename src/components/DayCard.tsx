@@ -13,9 +13,12 @@ interface Props {
   day: Day;
   totalDays?: number;
   budgetTotal?: number;
+  isToday?: boolean;
+  currentActivityId?: string | null;
+  upcomingActivityId?: string | null;
 }
 
-export default function DayCard({ day, totalDays, budgetTotal }: Props) {
+export default function DayCard({ day, totalDays, budgetTotal, isToday, currentActivityId, upcomingActivityId }: Props) {
   const { selectedDay, setSelectedDay, weatherByDay, weatherLoading } = useStore();
   const isSelected = selectedDay === day.dayNumber;
   const color = dayColor(day.dayNumber);
@@ -33,7 +36,7 @@ export default function DayCard({ day, totalDays, budgetTotal }: Props) {
           ? "shadow-md border border-slate-200"
           : "shadow-sm border border-slate-100 hover:shadow-md"
       }`}
-      style={{ borderLeft: `4px solid ${color.hex}` }}
+      style={{ borderLeft: `4px solid ${isToday ? "#10b981" : color.hex}` }}
     >
       <div className="p-4">
         <div className="flex items-center gap-3">
@@ -46,6 +49,15 @@ export default function DayCard({ day, totalDays, budgetTotal }: Props) {
           <div className="flex-1 min-w-0">
             <p className="font-medium text-slate-900 text-sm truncate">{day.theme}</p>
             <p className="text-xs text-slate-500">{formatINR(day.totalEstimatedCost)}</p>
+            {isToday && (
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 mt-0.5">
+                <span className="relative flex h-1.5 w-1.5">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
+                </span>
+                Today
+              </span>
+            )}
             {day.totalTravelMinutes && (
               <span className="inline-flex items-center gap-0.5 text-xs text-slate-400 mt-0.5">
                 <Route className="w-3 h-3" />
@@ -90,7 +102,12 @@ export default function DayCard({ day, totalDays, budgetTotal }: Props) {
           <div className="mt-4">
             {day.activities.map((activity, i) => (
               <div key={activity.id}>
-                <ActivityItem activity={activity} dayNumber={day.dayNumber} />
+                <ActivityItem
+                  activity={activity}
+                  dayNumber={day.dayNumber}
+                  isCurrentActivity={activity.id === currentActivityId}
+                  isUpcomingActivity={activity.id === upcomingActivityId}
+                />
                 {i < day.activities.length - 1 && (
                   <TravelConnector leg={activity.travelToNext} dayColorHex={color.hex} />
                 )}

@@ -18,6 +18,8 @@ const CATEGORY_ICONS = {
 interface Props {
   activity: Activity;
   dayNumber: number;
+  isCurrentActivity?: boolean;
+  isUpcomingActivity?: boolean;
 }
 
 function getBookabilityUrl(activity: Activity, destination: string): string {
@@ -36,7 +38,7 @@ function getBookabilityUrl(activity: Activity, destination: string): string {
   }
 }
 
-export default function ActivityItem({ activity, dayNumber: _dayNumber }: Props) {
+export default function ActivityItem({ activity, dayNumber: _dayNumber, isCurrentActivity, isUpcomingActivity }: Props) {
   const [pulsing, setPulsing] = useState(activity.isUpdated ?? false);
   const timerRef = useRef<ReturnType<typeof setTimeout>>(null);
   const { prefs } = useStore();
@@ -56,7 +58,11 @@ export default function ActivityItem({ activity, dayNumber: _dayNumber }: Props)
 
   return (
     <div
-      className={`flex gap-3 p-3 rounded-lg bg-slate-50 transition-all duration-200 ${
+      className={`flex gap-3 p-3 rounded-lg transition-all duration-200 ${
+        isCurrentActivity
+          ? "bg-emerald-50"
+          : "bg-slate-50"
+      } ${
         activity.isUpdated
           ? `ring-2 ring-amber-400 ${pulsing ? "animate-pulse" : ""}`
           : ""
@@ -65,6 +71,18 @@ export default function ActivityItem({ activity, dayNumber: _dayNumber }: Props)
       <div className="text-xs font-mono text-slate-400 pt-0.5 shrink-0 w-14 leading-5">
         <div>{activity.startTime}</div>
         <div>{activity.endTime}</div>
+        {isCurrentActivity && (
+          <span className="inline-flex items-center gap-0.5 bg-emerald-100 text-emerald-700 text-xs font-medium px-1.5 py-0.5 rounded mt-0.5">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
+            </span>
+            Now
+          </span>
+        )}
+        {isUpcomingActivity && (
+          <span className="text-xs text-slate-400 mt-0.5 block">Up next</span>
+        )}
       </div>
 
       <div className="flex-1 min-w-0">

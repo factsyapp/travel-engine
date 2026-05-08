@@ -1,13 +1,47 @@
 "use client";
+import { useState, useEffect } from "react";
 import { useStore } from "@/lib/store";
-import { formatINR } from "@/lib/format";
+import { formatINR, computeNowContext, NowContext } from "@/lib/format";
 import DayCard from "./DayCard";
 import BudgetProgressBar from "./itinerary/BudgetProgressBar";
 import BookabilityActions from "./itinerary/BookabilityActions";
+import NowBanner from "./itinerary/NowBanner";
 
 export default function ItineraryView() {
-  const { itinerary, loading, loadingMessage, prefs } = useStore();
+  const { itinerary, loading, loadingMessage, prefs, demoMode } = useStore();
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => setTick((t) => t + 1), 60_000);
+    return () => clearInterval(id);
+  }, []);
+
   if (!itinerary) return null;
+
+  const nowInput = itinerary ? {
+    ...itinerary,
+    startDate: prefs?.startDate,
+    endDate: prefs?.endDate,
+  } : null;
+
+  let forcedDate: Date | undefined = undefined;
+  if (demoMode && prefs?.startDate) {
+    const d = new Date(prefs.startDate);
+    d.setDate(d.getDate() + 1); // Day 2
+    d.setHours(11, 30, 0, 0);
+    forcedDate = d;
+  }
+
+  const nowContext: NowContext = computeNowContext(nowInput, forcedDate);
+
+  const currentActivity = nowContext.currentActivityId
+    ? itinerary.days
+        .flatMap((d) => d.activities)
+        .find((a) => a.id === nowContext.currentActivityId)
+    : undefined;
+
+  // suppress unused-var warning for tick — it's used only to trigger re-renders
+  void tick;
 
   return (
     <div className="relative space-y-4">
@@ -29,6 +63,14 @@ export default function ItineraryView() {
           </div>
         </div>
       )}
+
+      <NowBanner
+        nowContext={nowContext}
+        totalDays={itinerary.totalDays}
+        currentActivityTitle={currentActivity?.title}
+        startDate={prefs?.startDate}
+        endDate={prefs?.endDate}
+      />
 
       <div className="space-y-1">
         <h2 className="text-2xl font-semibold tracking-tight">{itinerary.destination}</h2>
@@ -59,7 +101,15 @@ export default function ItineraryView() {
 
       <div className="space-y-3">
         {itinerary.days.map((day) => (
-          <DayCard key={day.dayNumber} day={day} totalDays={itinerary.totalDays} budgetTotal={itinerary.budgetTotal} />
+          <DayCard
+            key={day.dayNumber}
+            day={day}
+            totalDays={itinerary.totalDays}
+            budgetTotal={itinerary.budgetTotal}
+            isToday={nowContext.currentDayNumber === day.dayNumber}
+            currentActivityId={nowContext.currentActivityId}
+            upcomingActivityId={nowContext.upcomingActivityId}
+          />
         ))}
       </div>
     </div>
