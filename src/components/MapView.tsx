@@ -4,8 +4,6 @@ import { setOptions, importLibrary } from "@googlemaps/js-api-loader";
 import { useStore } from "@/lib/store";
 import { dayColor } from "@/lib/constants";
 
-setOptions({ key: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY! });
-
 export default function MapView() {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<google.maps.Map | null>(null);
@@ -20,6 +18,7 @@ export default function MapView() {
       if (!mapRef.current) return;
 
       if (!mapInstanceRef.current) {
+        setOptions({ key: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY! });
         await importLibrary("maps");
         if (cancelled || !mapRef.current) return;
         mapInstanceRef.current = new google.maps.Map(mapRef.current, {
