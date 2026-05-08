@@ -16,6 +16,7 @@ export default function TripForm() {
   const [numDays, setNumDays] = useState(3);
   const [numTravelers, setNumTravelers] = useState(2);
   const [budgetTier, setBudgetTier] = useState<BudgetTier>("mid");
+  const [budgetTotal, setBudgetTotal] = useState(0);
   const [vibes, setVibes] = useState<VibeTag[]>([]);
   const [pace, setPace] = useState<"relaxed" | "balanced" | "packed">("balanced");
   const [customInstructions, setCustomInstructions] = useState("");
@@ -38,6 +39,7 @@ export default function TripForm() {
       numDays,
       numTravelers,
       budgetTier,
+      budgetTotal,
       vibes,
       pace,
       customInstructions: customInstructions.trim() || undefined,
@@ -132,7 +134,7 @@ export default function TripForm() {
       </div>
 
       <div className="space-y-2">
-        <Label>Budget</Label>
+        <Label>Budget Tier</Label>
         <div className="flex gap-2">
           {(["budget", "mid", "luxury"] as BudgetTier[]).map((tier) => (
             <button
@@ -149,6 +151,18 @@ export default function TripForm() {
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="budget-total">Total Budget (INR)</Label>
+        <Input
+          id="budget-total"
+          type="number"
+          min={0}
+          step={1000}
+          value={budgetTotal}
+          onChange={(e) => setBudgetTotal(Number(e.target.value))}
+        />
       </div>
 
       <div className="space-y-2">

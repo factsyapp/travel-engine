@@ -23,6 +23,7 @@ export default function TripForm() {
   const [numTravelers, setNumTravelers] = useState(2);
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
   const [budgetTier, setBudgetTier] = useState<BudgetTier>("mid");
+  const [budgetTotal, setBudgetTotal] = useState(0);
   const [vibes, setVibes] = useState<VibeTag[]>([]);
   const [pace, setPace] = useState<"relaxed" | "balanced" | "packed">("balanced");
   const [mustInclude, setMustInclude] = useState("");
@@ -47,6 +48,7 @@ export default function TripForm() {
       startDate: dateRange?.from ? dateRange.from.toISOString().split("T")[0] : undefined,
       endDate: dateRange?.to ? dateRange.to.toISOString().split("T")[0] : undefined,
       budgetTier,
+      budgetTotal,
       vibes,
       pace,
       mustInclude: mustInclude.trim() || undefined,
@@ -92,6 +94,17 @@ export default function TripForm() {
       </div>
       <DateRangePicker dateRange={dateRange} onChange={handleDateChange} />
       <BudgetSelector value={budgetTier} onChange={setBudgetTier} />
+      <div className="space-y-2">
+        <label className="text-sm font-medium text-slate-700">Total Budget (INR)</label>
+        <input
+          type="number"
+          min={0}
+          step={1000}
+          value={budgetTotal}
+          onChange={(e) => setBudgetTotal(Number(e.target.value))}
+          className="w-full px-3 py-2 border border-slate-200 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        />
+      </div>
       <VibePicker value={vibes} onChange={setVibes} />
       <PaceSelector value={pace} onChange={setPace} />
       <ConstraintsInputs

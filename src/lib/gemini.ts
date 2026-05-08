@@ -10,6 +10,7 @@ export const itinerarySchema = {
     totalDays: { type: SchemaType.INTEGER },
     totalEstimatedCost: { type: SchemaType.NUMBER },
     summary: { type: SchemaType.STRING },
+    budgetTotal: { type: SchemaType.NUMBER },
     days: {
       type: SchemaType.ARRAY,
       items: {
@@ -18,6 +19,7 @@ export const itinerarySchema = {
           dayNumber: { type: SchemaType.INTEGER },
           theme: { type: SchemaType.STRING },
           totalEstimatedCost: { type: SchemaType.NUMBER },
+          totalTravelMinutes: { type: SchemaType.INTEGER },
           activities: {
             type: SchemaType.ARRAY,
             items: {
@@ -33,21 +35,32 @@ export const itinerarySchema = {
                 lng: { type: SchemaType.NUMBER },
                 estimatedCost: { type: SchemaType.NUMBER },
                 category: { type: SchemaType.STRING },
+                bestTimeToVisit: { type: SchemaType.STRING },
+                crowdLevel: { type: SchemaType.STRING },
+                localTip: { type: SchemaType.STRING },
+                travelToNext: {
+                  type: SchemaType.OBJECT,
+                  properties: {
+                    minutes: { type: SchemaType.INTEGER },
+                    mode: { type: SchemaType.STRING },
+                    distanceKm: { type: SchemaType.NUMBER },
+                  },
+                },
               },
-              required: ["id","startTime","endTime","title","description","placeName","lat","lng","estimatedCost","category"],
+              required: ["id", "startTime", "endTime", "title", "description", "placeName", "lat", "lng", "estimatedCost", "category"],
             },
           },
         },
-        required: ["dayNumber","theme","activities","totalEstimatedCost"],
+        required: ["dayNumber", "theme", "activities", "totalEstimatedCost"],
       },
     },
   },
-  required: ["destination","totalDays","totalEstimatedCost","summary","days"],
+  required: ["destination", "totalDays", "totalEstimatedCost", "summary", "days"],
 };
 
 export function getItineraryModel() {
   return genAI.getGenerativeModel({
-    model: "gemini-2.0-flash",
+    model: "gemini-3-flash-preview",
     generationConfig: {
       responseMimeType: "application/json",
       responseSchema: itinerarySchema as any,
