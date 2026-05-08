@@ -13,12 +13,17 @@ export async function POST(req: NextRequest) {
     const raw = result.response.text();
     const itinerary = JSON.parse(raw);
     // Coerce lat/lng in case Gemini returns strings
-    itinerary.days?.forEach((d: any) =>
+    itinerary.days?.forEach((d: any) => {
       d.activities?.forEach((a: any) => {
-        a.lat = Number(a.lat);
-        a.lng = Number(a.lng);
-      })
-    );
+        if (a.lat) a.lat = Number(a.lat);
+        if (a.lng) a.lng = Number(a.lng);
+        if (a.estimatedCost) a.estimatedCost = Number(a.estimatedCost);
+        if (a.travelToNext?.minutes) a.travelToNext.minutes = Number(a.travelToNext.minutes);
+        if (a.crowdLevel) a.crowdLevel = String(a.crowdLevel).toLowerCase() as any;
+      });
+      if (d.totalTravelMinutes) d.totalTravelMinutes = Number(d.totalTravelMinutes);
+    });
+    itinerary.budgetTotal = prefs.budgetTotal;
     itinerary.generatedAt = new Date().toISOString();
     return NextResponse.json(itinerary);
   } catch (e: any) {

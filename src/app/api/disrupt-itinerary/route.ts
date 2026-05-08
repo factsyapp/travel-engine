@@ -14,28 +14,39 @@ export async function POST(req: NextRequest) {
     const raw = result.response.text();
     const updated: Itinerary = JSON.parse(raw);
 
-    // Coerce lat/lng
-    updated.days?.forEach((d) =>
+    // Defensive normalization: coerce types
+    updated.days?.forEach((d) => {
       d.activities?.forEach((a) => {
-        a.lat = Number(a.lat);
-        a.lng = Number(a.lng);
-      })
-    );
+        if (a.lat) a.lat = Number(a.lat);
+        if (a.lng) a.lng = Number(a.lng);
+        if (a.estimatedCost) a.estimatedCost = Number(a.estimatedCost);
+        if (a.travelToNext?.minutes) a.travelToNext.minutes = Number(a.travelToNext.minutes);
+        if (a.crowdLevel) a.crowdLevel = String(a.crowdLevel).toLowerCase() as any;
+      });
+      if (d.totalTravelMinutes) d.totalTravelMinutes = Number(d.totalTravelMinutes);
+    });
 
     // Diff by id+signature to set isUpdated flags
+    const sigOf = (a: any) => JSON.stringify({
+      t: a.title, s: a.startTime, e: a.endTime, p: a.placeName,
+      lat: a.lat, lng: a.lng, c: a.estimatedCost,
+      bt: a.bestTimeToVisit, cl: a.crowdLevel, tip: a.localTip,
+      tn: a.travelToNext,
+    });
+
     const oldSigs = new Map<string, string>();
     current.days.forEach((d: any) =>
       d.activities.forEach((a: any) => {
-        oldSigs.set(a.id, JSON.stringify({ t: a.title, s: a.startTime, e: a.endTime, p: a.placeName, lat: a.lat, lng: a.lng }));
+        oldSigs.set(a.id, sigOf(a));
       })
     );
     updated.days.forEach((d) =>
       d.activities.forEach((a) => {
-        const sig = JSON.stringify({ t: a.title, s: a.startTime, e: a.endTime, p: a.placeName, lat: a.lat, lng: a.lng });
-        a.isUpdated = oldSigs.get(a.id) !== sig;
+        a.isUpdated = oldSigs.get(a.id) !== sigOf(a);
       })
     );
 
+    updated.budgetTotal = current.budgetTotal;
     updated.lastDisruption = disruption;
     updated.generatedAt = new Date().toISOString();
     return NextResponse.json(updated);
