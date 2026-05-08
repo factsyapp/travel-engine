@@ -4,8 +4,10 @@ import { useStore } from "@/lib/store";
 import { dayColor } from "@/lib/constants";
 import { AlertTriangle, Route } from "lucide-react";
 import { formatINR, formatTravelTime } from "@/lib/format";
+import { Skeleton } from "@/components/ui/skeleton";
 import ActivityItem from "./ActivityItem";
 import TravelConnector from "./itinerary/TravelConnector";
+import WeatherChip from "./itinerary/WeatherChip";
 
 interface Props {
   day: Day;
@@ -14,9 +16,10 @@ interface Props {
 }
 
 export default function DayCard({ day, totalDays, budgetTotal }: Props) {
-  const { selectedDay, setSelectedDay } = useStore();
+  const { selectedDay, setSelectedDay, weatherByDay, weatherLoading } = useStore();
   const isSelected = selectedDay === day.dayNumber;
   const color = dayColor(day.dayNumber);
+  const dayWeather = weatherByDay?.[day.dayNumber];
 
   const fairShare = budgetTotal && totalDays ? budgetTotal / totalDays : null;
   const isOverShare = fairShare !== null && day.totalEstimatedCost > fairShare * 1.3;
@@ -67,6 +70,14 @@ export default function DayCard({ day, totalDays, budgetTotal }: Props) {
               >
                 <AlertTriangle className="w-3 h-3" />
                 High travel
+              </span>
+            )}
+            {weatherLoading && !dayWeather && (
+              <Skeleton className="h-6 w-16 rounded-full" />
+            )}
+            {dayWeather && (
+              <span className="animate-in fade-in slide-in-from-right-1 duration-300">
+                <WeatherChip weather={dayWeather} />
               </span>
             )}
             <span className="text-xs text-slate-400">
