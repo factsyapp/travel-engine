@@ -7,7 +7,7 @@ import HeroSection from "./HeroSection";
 import DestinationInput from "./DestinationInput";
 import Stepper from "./Stepper";
 import DateRangePicker from "./DateRangePicker";
-import BudgetSelector from "./BudgetSelector";
+import BudgetSelector, { TIER_MIDPOINTS } from "./BudgetSelector";
 import VibePicker from "./VibePicker";
 import PaceSelector from "./PaceSelector";
 import ConstraintsInputs from "./ConstraintsInputs";
@@ -23,7 +23,8 @@ export default function TripForm() {
   const [numTravelers, setNumTravelers] = useState(2);
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
   const [budgetTier, setBudgetTier] = useState<BudgetTier>("mid");
-  const [budgetTotal, setBudgetTotal] = useState(0);
+  const [budgetTotal, setBudgetTotal] = useState(3 * 2 * TIER_MIDPOINTS["mid"]);
+  const [budgetTouched, setBudgetTouched] = useState(false);
   const [vibes, setVibes] = useState<VibeTag[]>([]);
   const [pace, setPace] = useState<"relaxed" | "balanced" | "packed">("balanced");
   const [mustInclude, setMustInclude] = useState("");
@@ -33,9 +34,23 @@ export default function TripForm() {
   const datesSet = Boolean(dateRange?.from && dateRange?.to);
   const canSubmit = destination.trim().length > 0 && vibes.length > 0;
 
+  function handleDaysChange(n: number) {
+    setNumDays(n);
+    if (!budgetTouched) setBudgetTotal(n * numTravelers * TIER_MIDPOINTS[budgetTier]);
+  }
+
+  function handleTravelersChange(n: number) {
+    setNumTravelers(n);
+    if (!budgetTouched) setBudgetTotal(numDays * n * TIER_MIDPOINTS[budgetTier]);
+  }
+
   function handleDateChange(range: DateRange | undefined, derivedDays?: number) {
     setDateRange(range);
-    if (derivedDays && derivedDays > 0) setNumDays(Math.min(14, derivedDays));
+    if (derivedDays && derivedDays > 0) {
+      const clamped = Math.min(14, derivedDays);
+      setNumDays(clamped);
+      if (!budgetTouched) setBudgetTotal(clamped * numTravelers * TIER_MIDPOINTS[budgetTier]);
+    }
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -86,25 +101,26 @@ export default function TripForm() {
           value={numDays}
           min={1}
           max={14}
-          onChange={setNumDays}
+          onChange={handleDaysChange}
           disabled={datesSet}
           note={datesSet ? "Set by dates" : undefined}
         />
-        <Stepper label="Travelers" value={numTravelers} min={1} max={10} onChange={setNumTravelers} />
+        <Stepper label="Travelers" value={numTravelers} min={1} max={10} onChange={handleTravelersChange} />
       </div>
       <DateRangePicker dateRange={dateRange} onChange={handleDateChange} />
-      <BudgetSelector value={budgetTier} onChange={setBudgetTier} />
-      <div className="space-y-2">
-        <label className="text-sm font-medium text-slate-700">Total Budget (INR)</label>
-        <input
-          type="number"
-          min={0}
-          step={1000}
-          value={budgetTotal}
-          onChange={(e) => setBudgetTotal(Number(e.target.value))}
-          className="w-full px-3 py-2 border border-slate-200 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-        />
-      </div>
+      <BudgetSelector
+        value={budgetTier}
+        onChange={(tier) => {
+          setBudgetTier(tier);
+          if (!budgetTouched) setBudgetTotal(numDays * numTravelers * TIER_MIDPOINTS[tier]);
+        }}
+        budgetTotal={budgetTotal}
+        onBudgetTotalChange={setBudgetTotal}
+        numDays={numDays}
+        numTravelers={numTravelers}
+        budgetTouched={budgetTouched}
+        onBudgetTouched={() => setBudgetTouched(true)}
+      />
       <VibePicker value={vibes} onChange={setVibes} />
       <PaceSelector value={pace} onChange={setPace} />
       <ConstraintsInputs
