@@ -3,7 +3,11 @@ import { format, differenceInDays } from "date-fns";
 import type { DateRange } from "react-day-picker";
 import { Calendar as CalendarIcon } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -12,12 +16,11 @@ interface Props {
 }
 
 export default function DateRangePicker({ dateRange, onChange }: Props) {
-  const label =
-    dateRange?.from
-      ? dateRange.to
-        ? `${format(dateRange.from, "MMM d")} – ${format(dateRange.to, "MMM d, yyyy")}`
-        : format(dateRange.from, "MMM d, yyyy")
-      : "When are you going?";
+  const label = dateRange?.from
+    ? dateRange.to
+      ? `${format(dateRange.from, "MMM d")} – ${format(dateRange.to, "MMM d")}`
+      : format(dateRange.from, "MMM d, yyyy")
+    : "Pick a window";
 
   function handleSelect(range: DateRange | undefined) {
     const days =
@@ -29,20 +32,21 @@ export default function DateRangePicker({ dateRange, onChange }: Props) {
 
   return (
     <div className="space-y-2">
-      <label className="text-sm font-medium text-slate-700">
-        Dates <span className="text-slate-400 font-normal text-xs">(optional)</span>
-      </label>
+      <div className="flex items-center justify-between">
+        <label className="label-cap block">When</label>
+        <span className="text-[0.7rem] italic text-ink-muted">optional</span>
+      </div>
       <Popover>
         <PopoverTrigger
           className={cn(
-            "w-full h-12 px-3.5 flex items-center gap-2 rounded-xl border border-slate-200 bg-white text-sm shadow-sm transition-all duration-200 hover:border-slate-300 outline-none",
-            dateRange?.from ? "text-slate-900" : "text-slate-400"
+            "w-full h-12 px-3.5 flex items-center gap-2.5 rounded-xl border border-rule bg-surface text-sm transition-colors hover:border-rule-strong outline-none focus-visible:border-accent/60 focus-visible:ring-2 focus-visible:ring-accent/15",
+            dateRange?.from ? "text-ink" : "text-ink-muted"
           )}
         >
-          <CalendarIcon className="w-4 h-4 text-slate-400 shrink-0" />
-          <span>{label}</span>
+          <CalendarIcon className="w-4 h-4 text-ink-muted shrink-0" />
+          <span className="font-mono tabular text-[0.85rem]">{label}</span>
         </PopoverTrigger>
-        <PopoverContent className="w-auto" align="start">
+        <PopoverContent className="w-auto p-3" align="start">
           <Calendar
             mode="range"
             selected={dateRange}

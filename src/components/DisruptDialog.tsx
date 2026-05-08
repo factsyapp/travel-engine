@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useStore } from "@/lib/store";
 import { DISRUPTION_PRESETS } from "@/lib/constants";
+import { ArrowRight } from "lucide-react";
 
 const DISRUPT_MESSAGES = [
   "Re-routing your day…",
@@ -26,7 +27,11 @@ interface Props {
   prefilledDisruption?: string;
 }
 
-export default function DisruptDialog({ open, onOpenChange, prefilledDisruption }: Props) {
+export default function DisruptDialog({
+  open,
+  onOpenChange,
+  prefilledDisruption,
+}: Props) {
   const [selected, setSelected] = useState("");
   const [custom, setCustom] = useState("");
   const { itinerary, setItinerary, setLoading } = useStore();
@@ -74,51 +79,73 @@ export default function DisruptDialog({ open, onOpenChange, prefilledDisruption 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-w-xl">
         <DialogHeader>
-          <DialogTitle>Disrupt your trip</DialogTitle>
+          <span className="label-cap">When the world doesn&apos;t cooperate</span>
+          <DialogTitle>
+            What's <em className="not-italic font-display italic font-light text-accent">disrupted</em>?
+          </DialogTitle>
           <DialogDescription>
-            Real travel never goes to plan. Let AI adapt.
+            Pick a scenario, or describe your own. We&apos;ll re-plan only what
+            needs re-planning — the rest of the trip stays.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-2 mt-1">
-          {DISRUPTION_PRESETS.map((preset) => (
-            <button
-              key={preset}
-              onClick={() => {
-                setSelected(selected === preset ? "" : preset);
-                setCustom("");
-              }}
-              className={`w-full text-left p-3 rounded-lg border text-sm transition-all duration-200 ${
-                selected === preset
-                  ? "border-indigo-500 bg-indigo-50 text-indigo-900"
-                  : "border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50"
-              }`}
-            >
-              {preset}
-            </button>
-          ))}
+          {DISRUPTION_PRESETS.map((preset) => {
+            const active = selected === preset;
+            return (
+              <button
+                key={preset}
+                onClick={() => {
+                  setSelected(active ? "" : preset);
+                  setCustom("");
+                }}
+                className={`w-full text-left p-3.5 rounded-xl border text-sm leading-snug transition-all duration-200 ${
+                  active
+                    ? "border-accent bg-accent-soft text-ink"
+                    : "border-rule text-ink-soft hover:border-rule-strong hover:text-ink"
+                }`}
+              >
+                <span className="flex items-start gap-2.5">
+                  <span
+                    className={`inline-block size-1.5 rounded-full mt-1.5 shrink-0 transition-colors ${
+                      active ? "bg-accent" : "bg-rule-strong"
+                    }`}
+                  />
+                  <span>{preset}</span>
+                </span>
+              </button>
+            );
+          })}
 
-          <Textarea
-            placeholder="Or describe your own disruption..."
-            value={custom}
-            onChange={(e) => {
-              setCustom(e.target.value);
-              setSelected("");
-            }}
-            rows={3}
-            className="resize-none mt-1"
-          />
+          <div className="pt-1">
+            <span className="label-cap mb-2 block">Or, in your own words</span>
+            <Textarea
+              placeholder="A bus strike. The kids are tired. The light's perfect for sunset photos and we want to chase it…"
+              value={custom}
+              onChange={(e) => {
+                setCustom(e.target.value);
+                setSelected("");
+              }}
+              rows={3}
+              className="resize-none"
+            />
+          </div>
         </div>
 
-        <div className="flex justify-end pt-2">
+        <div className="flex items-center justify-between pt-1 -mt-1">
+          <span className="text-[0.7rem] italic text-ink-muted">
+            Updated activities will be flagged in the day list.
+          </span>
           <Button
+            variant="accent"
+            size="lg"
             onClick={handleSubmit}
             disabled={!disruption}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-50"
           >
             Adapt itinerary
+            <ArrowRight />
           </Button>
         </div>
       </DialogContent>

@@ -115,44 +115,84 @@ export default function TripForm() {
   if (loading) return <LoadingState />;
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-12">
       <HeroSection />
-      <DestinationInput value={destination} onChange={setDestination} />
-      <div className="grid grid-cols-2 gap-4">
-        <Stepper
-          label="Days"
-          value={numDays}
-          min={1}
-          max={14}
-          onChange={handleDaysChange}
-          disabled={datesSet}
-          note={datesSet ? "Set by dates" : undefined}
-        />
-        <Stepper label="Travelers" value={numTravelers} min={1} max={10} onChange={handleTravelersChange} />
+
+      {/* Section: the trip itself */}
+      <section className="space-y-7">
+        <DestinationInput value={destination} onChange={setDestination} />
+
+        <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_1.5fr] gap-5">
+          <Stepper
+            label="Days"
+            value={numDays}
+            min={1}
+            max={14}
+            onChange={handleDaysChange}
+            disabled={datesSet}
+            note={datesSet ? "Set by dates" : undefined}
+          />
+          <Stepper
+            label="Travelers"
+            value={numTravelers}
+            min={1}
+            max={10}
+            onChange={handleTravelersChange}
+          />
+          <DateRangePicker dateRange={dateRange} onChange={handleDateChange} />
+        </div>
+      </section>
+
+      {/* Editorial divider */}
+      <div className="flex items-center gap-4">
+        <span className="h-px flex-1 bg-rule" />
+        <span className="label-cap text-ink-muted">The shape of it</span>
+        <span className="h-px flex-1 bg-rule" />
       </div>
-      <DateRangePicker dateRange={dateRange} onChange={handleDateChange} />
-      <BudgetSelector
-        value={budgetTier}
-        onChange={(tier) => {
-          setBudgetTier(tier);
-          if (!budgetTouched) setBudgetTotal(numDays * numTravelers * TIER_MIDPOINTS[tier]);
-        }}
-        budgetTotal={budgetTotal}
-        onBudgetTotalChange={setBudgetTotal}
-        numDays={numDays}
-        numTravelers={numTravelers}
-        budgetTouched={budgetTouched}
-        onBudgetTouched={() => setBudgetTouched(true)}
-      />
-      <VibePicker value={vibes} onChange={setVibes} />
-      <PaceSelector value={pace} onChange={setPace} />
-      <ConstraintsInputs
-        mustInclude={mustInclude}
-        avoid={avoid}
-        onMustIncludeChange={setMustInclude}
-        onAvoidChange={setAvoid}
-      />
-      <CustomInstructions value={customInstructions} onChange={setCustomInstructions} />
+
+      {/* Section: preferences */}
+      <section className="space-y-7">
+        <BudgetSelector
+          value={budgetTier}
+          onChange={(tier) => {
+            setBudgetTier(tier);
+            if (!budgetTouched)
+              setBudgetTotal(numDays * numTravelers * TIER_MIDPOINTS[tier]);
+          }}
+          budgetTotal={budgetTotal}
+          onBudgetTotalChange={setBudgetTotal}
+          numDays={numDays}
+          numTravelers={numTravelers}
+          budgetTouched={budgetTouched}
+          onBudgetTouched={() => setBudgetTouched(true)}
+        />
+
+        <div className="grid grid-cols-1 md:grid-cols-[1.6fr_1fr] gap-7">
+          <VibePicker value={vibes} onChange={setVibes} />
+          <PaceSelector value={pace} onChange={setPace} />
+        </div>
+      </section>
+
+      {/* Editorial divider */}
+      <div className="flex items-center gap-4">
+        <span className="h-px flex-1 bg-rule" />
+        <span className="label-cap text-ink-muted">Fine print</span>
+        <span className="h-px flex-1 bg-rule" />
+      </div>
+
+      <section className="space-y-6">
+        <ConstraintsInputs
+          mustInclude={mustInclude}
+          avoid={avoid}
+          onMustIncludeChange={setMustInclude}
+          onAvoidChange={setAvoid}
+        />
+        <CustomInstructions
+          value={customInstructions}
+          onChange={setCustomInstructions}
+        />
+      </section>
+
       <SubmitButton disabled={!canSubmit} />
     </form>
   );

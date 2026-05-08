@@ -14,25 +14,25 @@ export default function ConstraintsInputs({
   onAvoidChange,
 }: Props) {
   return (
-    <div className="grid grid-cols-2 gap-3">
-      <div className="space-y-1.5">
-        <label className="text-sm font-medium text-slate-700">Must include</label>
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="space-y-2">
+        <label className="label-cap block">Must include</label>
         <input
           type="text"
-          placeholder="Sintra day trip, fado dinner"
+          placeholder="Sintra, fado dinner"
           value={mustInclude}
           onChange={(e) => onMustIncludeChange(e.target.value)}
-          className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 placeholder-slate-400 shadow-sm transition-all duration-200 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 hover:border-slate-300"
+          className="w-full h-10 px-0 border-0 border-b border-rule bg-transparent text-sm text-ink placeholder:text-ink-muted/50 outline-none transition-colors focus:border-accent"
         />
       </div>
-      <div className="space-y-1.5">
-        <label className="text-sm font-medium text-slate-700">Avoid</label>
+      <div className="space-y-2">
+        <label className="label-cap block">Avoid</label>
         <input
           type="text"
           placeholder="Crowds, seafood"
           value={avoid}
           onChange={(e) => onAvoidChange(e.target.value)}
-          className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 placeholder-slate-400 shadow-sm transition-all duration-200 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 hover:border-slate-300"
+          className="w-full h-10 px-0 border-0 border-b border-rule bg-transparent text-sm text-ink placeholder:text-ink-muted/50 outline-none transition-colors focus:border-accent"
         />
       </div>
     </div>

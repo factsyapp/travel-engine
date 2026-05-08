@@ -3,9 +3,9 @@
 type Pace = "relaxed" | "balanced" | "packed";
 
 const OPTIONS: { value: Pace; label: string; hint: string }[] = [
-  { value: "relaxed", label: "Relaxed", hint: "3 stops/day" },
-  { value: "balanced", label: "Balanced", hint: "4–5 stops/day" },
-  { value: "packed", label: "Packed", hint: "6+ stops/day" },
+  { value: "relaxed", label: "Slow", hint: "Three stops" },
+  { value: "balanced", label: "Even", hint: "Four or five" },
+  { value: "packed", label: "Full", hint: "Six and up" },
 ];
 
 interface Props {
@@ -16,8 +16,8 @@ interface Props {
 export default function PaceSelector({ value, onChange }: Props) {
   return (
     <div className="space-y-2">
-      <label className="text-sm font-medium text-slate-700">Pace</label>
-      <div className="flex rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+      <label className="label-cap block">Pace</label>
+      <div className="grid grid-cols-3 rounded-xl border border-rule bg-surface overflow-hidden">
         {OPTIONS.map(({ value: pace, label, hint }, i) => {
           const selected = value === pace;
           return (
@@ -25,15 +25,24 @@ export default function PaceSelector({ value, onChange }: Props) {
               key={pace}
               type="button"
               onClick={() => onChange(pace)}
-              className={`flex-1 py-2.5 px-2 text-center transition-all duration-200 ${
-                i > 0 ? "border-l border-slate-200" : ""
-              } ${selected ? "bg-indigo-600" : "hover:bg-slate-50"}`}
+              className={`relative px-3 py-3 text-left transition-colors ${
+                i > 0 ? "border-l border-rule" : ""
+              } ${
+                selected
+                  ? "bg-paper-deep text-ink"
+                  : "text-ink-soft hover:bg-paper-deep/40"
+              }`}
             >
-              <div className={`text-sm font-medium ${selected ? "text-white" : "text-slate-700"}`}>
-                {label}
+              <div className="flex items-center gap-1.5">
+                <span
+                  className={`inline-block h-1.5 w-1.5 rounded-full transition-colors ${
+                    selected ? "bg-accent" : "bg-rule-strong"
+                  }`}
+                />
+                <span className="text-sm font-medium">{label}</span>
               </div>
-              <div className={`text-xs mt-0.5 ${selected ? "text-indigo-200" : "text-slate-400"}`}>
-                {hint}
+              <div className="text-[0.7rem] mt-0.5 text-ink-muted leading-tight">
+                {hint} a day
               </div>
             </button>
           );

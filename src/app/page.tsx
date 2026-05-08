@@ -7,22 +7,42 @@ import MapView from "@/components/MapView";
 import DisruptDialog from "@/components/DisruptDialog";
 import AlertsPanel from "@/components/alerts/AlertsPanel";
 import { Button } from "@/components/ui/button";
-import { Compass, Sparkles, RotateCcw, FlaskConical } from "lucide-react";
+import { ArrowUpRight, RotateCcw } from "lucide-react";
 import { detectAlerts } from "@/lib/alerts";
 import { computeNowContext } from "@/lib/format";
 
+function Wordmark({ subtitle }: { subtitle?: string }) {
+  return (
+    <div className="flex items-baseline gap-3 min-w-0">
+      <span className="font-display text-[1.35rem] leading-none tracking-[-0.02em] text-ink shrink-0">
+        Wayfind
+        <span className="ml-0.5 text-accent">.</span>
+      </span>
+      {subtitle && (
+        <>
+          <span className="hidden md:block h-px w-6 bg-rule-strong shrink-0" />
+          <span className="hidden md:block label-cap text-ink-muted truncate">
+            {subtitle}
+          </span>
+        </>
+      )}
+    </div>
+  );
+}
+
 export default function Home() {
-  const { itinerary, reset, weatherByDay, demoMode, setDemoMode, prefs } = useStore();
+  const { itinerary, reset, weatherByDay, demoMode, setDemoMode, prefs } =
+    useStore();
   const [disruptOpen, setDisruptOpen] = useState(false);
-  const [prefilledDisruption, setPrefilledDisruption] = useState<string | undefined>(undefined);
+  const [prefilledDisruption, setPrefilledDisruption] = useState<
+    string | undefined
+  >(undefined);
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
     const id = setInterval(() => setTick((t) => t + 1), 60_000);
     return () => clearInterval(id);
   }, []);
-
-  // Suppress unused tick warning — it triggers re-render for nowContext
   void tick;
 
   function handleAdaptFromAlert(prompt: string) {
@@ -37,30 +57,25 @@ export default function Home() {
 
   if (!itinerary) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50 flex flex-col">
-        <header className="px-6 py-4 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2">
-            <Compass className="w-5 h-5 text-indigo-600" />
-            <h1 className="text-base font-semibold tracking-tight">Wayfind</h1>
-            <span className="flex items-center gap-1.5 text-xs text-slate-400 ml-1">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-              </span>
-              AI Travel Planning
-            </span>
-          </div>
+      <div className="min-h-screen bg-paper text-ink relative">
+        <header className="absolute inset-x-0 top-0 z-20 px-8 py-6 flex items-center justify-between">
+          <Wordmark subtitle="A travel journal, written by machine" />
+          <span className="hidden sm:flex items-center gap-2 label-cap">
+            <span className="h-px w-8 bg-rule-strong" />
+            Vol. 01
+          </span>
         </header>
-        <div className="pointer-events-none fixed inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-indigo-200/30 blur-3xl" />
-          <div className="absolute top-1/2 -left-32 w-80 h-80 rounded-full bg-violet-200/25 blur-3xl" />
-          <div className="absolute -bottom-32 left-1/2 -translate-x-1/2 w-[40rem] h-64 rounded-full bg-indigo-100/40 blur-3xl" />
-        </div>
-        <main className="flex-1 flex items-center justify-center px-4 py-8">
-          <div className="w-full max-w-2xl bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200/60 shadow-xl shadow-indigo-500/5 p-8 md:p-10">
+
+        <main className="min-h-screen flex items-center justify-center px-6 pt-24 pb-16">
+          <div className="w-full max-w-3xl">
             <TripForm />
           </div>
         </main>
+
+        <footer className="absolute inset-x-0 bottom-0 px-8 py-5 flex items-center justify-between text-xs text-ink-muted">
+          <span className="label-cap">Issued by a small, attentive machine</span>
+          <span className="font-mono tabular text-[0.7rem]">№ 2026 · 05</span>
+        </footer>
       </div>
     );
   }
@@ -81,47 +96,64 @@ export default function Home() {
   const alerts = detectAlerts(itinerary, weatherByDay, nowContext);
 
   return (
-    <div className="h-screen flex flex-col bg-slate-50">
-      <header className="border-b bg-white px-6 py-3 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-2">
-          <Compass className="w-5 h-5 text-indigo-600" />
-          <h1 className="text-base font-semibold tracking-tight">Wayfind</h1>
-          <span className="text-xs text-slate-400 ml-1">AI Travel Planning</span>
-        </div>
-        <div className="flex items-center gap-2">
+    <div className="h-screen flex flex-col bg-paper">
+      <header className="border-b border-rule bg-paper/95 backdrop-blur-[2px] px-6 py-3.5 flex items-center justify-between shrink-0">
+        <Wordmark subtitle={itinerary.destination} />
+
+        <div className="flex items-center gap-1.5">
           <button
             onClick={() => setDemoMode(!demoMode)}
-            title={demoMode ? "Demo mode ON — click to disable" : "Enable demo mode (simulates Day 2, 11:30am)"}
-            className={`inline-flex items-center gap-1 text-xs px-2 py-1 rounded-md border transition-colors ${
+            title={
               demoMode
-                ? "bg-violet-100 border-violet-300 text-violet-700"
-                : "border-slate-200 text-slate-400 hover:text-slate-600"
+                ? "Demo mode is on — simulating Day 2, 11:30am"
+                : "Enable demo mode (simulates Day 2, 11:30am)"
+            }
+            className={`group inline-flex items-center gap-1.5 text-[0.7rem] tracking-[0.12em] uppercase font-medium px-2.5 h-8 rounded-md transition-colors ${
+              demoMode
+                ? "bg-accent-tint text-accent-deep"
+                : "text-ink-muted hover:text-ink hover:bg-paper-deep"
             }`}
           >
-            <FlaskConical className="w-3 h-3" />
+            <span
+              className={`inline-block h-1.5 w-1.5 rounded-full ${
+                demoMode ? "bg-accent" : "bg-rule-strong"
+              }`}
+            />
             Demo
           </button>
+
+          <span className="mx-1 h-5 w-px bg-rule" />
+
           <AlertsPanel alerts={alerts} onAdapt={handleAdaptFromAlert} />
-          <Button variant="outline" size="sm" onClick={reset}>
-            <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
+
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={reset}
+            className="text-ink-muted hover:text-ink"
+          >
+            <RotateCcw />
             New trip
           </Button>
+
           <Button
+            variant="accent"
             size="sm"
             onClick={() => setDisruptOpen(true)}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white"
           >
-            <Sparkles className="w-3.5 h-3.5 mr-1.5" />
-            Disrupt my trip
+            Disrupt
+            <ArrowUpRight />
           </Button>
         </div>
       </header>
 
-      <main className="flex-1 grid grid-cols-[2fr_3fr] overflow-hidden min-h-0">
-        <section className="overflow-y-auto p-6 border-r bg-white">
-          <ItineraryView />
+      <main className="flex-1 grid grid-cols-[minmax(420px,2fr)_3fr] overflow-hidden min-h-0">
+        <section className="overflow-y-auto bg-paper">
+          <div className="px-7 py-7 max-w-[640px]">
+            <ItineraryView />
+          </div>
         </section>
-        <section className="relative">
+        <section className="relative bg-paper-deep border-l border-rule">
           <MapView />
         </section>
       </main>

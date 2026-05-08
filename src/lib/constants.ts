@@ -1,25 +1,28 @@
 import type { VibeTag } from "@/types/itinerary";
 
+// Muted, editorial day palette — pairs with warm cream paper.
+// Hex values are tuned to feel printed, never neon.
 export const DAY_COLORS = [
-  { bg: "bg-indigo-500", text: "text-indigo-600", ring: "ring-indigo-500", hex: "#6366f1" },
-  { bg: "bg-emerald-500", text: "text-emerald-600", ring: "ring-emerald-500", hex: "#10b981" },
-  { bg: "bg-amber-500", text: "text-amber-600", ring: "ring-amber-500", hex: "#f59e0b" },
-  { bg: "bg-rose-500", text: "text-rose-600", ring: "ring-rose-500", hex: "#f43f5e" },
-  { bg: "bg-sky-500", text: "text-sky-600", ring: "ring-sky-500", hex: "#0ea5e9" },
-  { bg: "bg-violet-500", text: "text-violet-600", ring: "ring-violet-500", hex: "#8b5cf6" },
-  { bg: "bg-teal-500", text: "text-teal-600", ring: "ring-teal-500", hex: "#14b8a6" },
+  { name: "forest", hex: "#4F6A52", soft: "#E5EBE3" },
+  { name: "ochre", hex: "#A67423", soft: "#F1E8D5" },
+  { name: "slate", hex: "#4F6478", soft: "#E2E7EC" },
+  { name: "plum", hex: "#6B4661", soft: "#EBE2E8" },
+  { name: "olive", hex: "#6E6A38", soft: "#EDEAD9" },
+  { name: "teal", hex: "#3F6968", soft: "#DDE8E8" },
+  { name: "burgundy", hex: "#74383F", soft: "#EFDDE0" },
 ];
 
-export const dayColor = (dayNumber: number) => DAY_COLORS[(dayNumber - 1) % DAY_COLORS.length];
+export const dayColor = (dayNumber: number) =>
+  DAY_COLORS[(dayNumber - 1) % DAY_COLORS.length];
 
 export const VIBES: { value: VibeTag; label: string }[] = [
   { value: "adventure", label: "Adventure" },
   { value: "food", label: "Food" },
   { value: "culture", label: "Culture" },
-  { value: "relaxation", label: "Relaxation" },
+  { value: "relaxation", label: "Slow" },
   { value: "nightlife", label: "Nightlife" },
   { value: "nature", label: "Nature" },
-  { value: "shopping", label: "Shopping" },
+  { value: "shopping", label: "Markets" },
   { value: "family", label: "Family" },
 ];
 

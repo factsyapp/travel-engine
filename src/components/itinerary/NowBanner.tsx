@@ -1,5 +1,4 @@
 "use client";
-import { MapPin } from "lucide-react";
 import type { NowContext } from "@/lib/format";
 
 interface Props {
@@ -10,7 +9,13 @@ interface Props {
   endDate?: string;
 }
 
-export default function NowBanner({ nowContext, totalDays, currentActivityTitle, startDate, endDate }: Props) {
+export default function NowBanner({
+  nowContext,
+  totalDays,
+  currentActivityTitle,
+  startDate,
+  endDate,
+}: Props) {
   if (!startDate || !endDate) return null;
 
   const now = new Date();
@@ -20,17 +25,18 @@ export default function NowBanner({ nowContext, totalDays, currentActivityTitle,
 
   if (nowContext.isInProgress) {
     const activityText = currentActivityTitle
-      ? `Currently: ${currentActivityTitle}.`
-      : "Between activities.";
+      ? `Currently — ${currentActivityTitle}`
+      : "Between activities — next one is queued";
     return (
-      <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 text-sm text-emerald-800">
-        <span className="relative flex h-2 w-2 shrink-0">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+      <div className="flex items-center gap-3 py-2 wf-reveal">
+        <span className="accent-dot shrink-0" aria-hidden />
+        <span className="label-cap text-accent-deep shrink-0">
+          On Day {nowContext.currentDayNumber}
+          <span className="text-ink-muted/60 ml-1">/{totalDays}</span>
         </span>
-        <span>
-          <MapPin className="w-3.5 h-3.5 inline mr-0.5" />
-          You're on Day {nowContext.currentDayNumber} of {totalDays}. {activityText}
+        <span className="h-px flex-1 bg-rule" />
+        <span className="text-[0.78rem] italic text-ink-soft truncate max-w-[60%]">
+          {activityText}
         </span>
       </div>
     );
@@ -41,17 +47,34 @@ export default function NowBanner({ nowContext, totalDays, currentActivityTitle,
 
   if (diffMs > 0) {
     return (
-      <div className="text-sm text-slate-400 px-1">
-        Trip starts in {diffDays} day{diffDays !== 1 ? "s" : ""}.
+      <div className="flex items-center gap-3 py-2">
+        <span
+          aria-hidden
+          className="inline-block size-2 rounded-full bg-rule-strong shrink-0"
+        />
+        <span className="label-cap text-ink-muted">
+          Departs in <span className="text-ink">{diffDays}</span> day
+          {diffDays !== 1 ? "s" : ""}
+        </span>
+        <span className="h-px flex-1 bg-rule" />
       </div>
     );
   }
 
-  const pastDays = Math.floor((now.getTime() - end.getTime()) / (24 * 60 * 60 * 1000));
+  const pastDays = Math.floor(
+    (now.getTime() - end.getTime()) / (24 * 60 * 60 * 1000)
+  );
   if (pastDays > 0) {
     return (
-      <div className="text-sm text-slate-400 px-1">
-        Trip ended {pastDays} day{pastDays !== 1 ? "s" : ""} ago.
+      <div className="flex items-center gap-3 py-2">
+        <span
+          aria-hidden
+          className="inline-block size-2 rounded-full bg-rule-strong shrink-0"
+        />
+        <span className="label-cap text-ink-muted italic">
+          Returned {pastDays} day{pastDays !== 1 ? "s" : ""} ago
+        </span>
+        <span className="h-px flex-1 bg-rule" />
       </div>
     );
   }

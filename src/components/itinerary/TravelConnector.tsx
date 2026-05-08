@@ -25,17 +25,24 @@ export default function TravelConnector({ leg, dayColorHex }: Props) {
   if (!leg) return null;
 
   const ModeIcon = MODE_ICONS[leg.mode] ?? Car;
-  const label = `${leg.minutes} min ${MODE_LABELS[leg.mode]}`;
 
   return (
-    <div className="flex items-center gap-2 ml-2 my-0.5">
+    <div className="flex items-center gap-3 ml-[14px] py-1.5">
       <div
-        className="w-px h-4 shrink-0"
-        style={{ borderLeft: `1.5px dashed ${dayColorHex}` }}
+        className="w-px h-5 shrink-0 opacity-50"
+        style={{ borderLeft: `1px dashed ${dayColorHex}` }}
       />
-      <span className="inline-flex items-center gap-1 bg-white border border-slate-200 rounded-full px-2 py-0.5 text-xs text-slate-500">
+      <span className="inline-flex items-center gap-1.5 text-[0.7rem] text-ink-muted italic">
         <ModeIcon className="w-3 h-3 shrink-0" />
-        {label}
+        <span className="font-mono tabular not-italic">
+          {leg.minutes} min
+        </span>
+        <span>{MODE_LABELS[leg.mode]}</span>
+        {leg.distanceKm !== undefined && (
+          <span className="font-mono tabular not-italic text-ink-muted/70">
+            · {leg.distanceKm.toFixed(1)} km
+          </span>
+        )}
       </span>
     </div>
   );
