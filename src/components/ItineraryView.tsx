@@ -3,9 +3,10 @@ import { useStore } from "@/lib/store";
 import { formatINR } from "@/lib/format";
 import DayCard from "./DayCard";
 import BudgetProgressBar from "./itinerary/BudgetProgressBar";
+import BookabilityActions from "./itinerary/BookabilityActions";
 
 export default function ItineraryView() {
-  const { itinerary, loading, loadingMessage } = useStore();
+  const { itinerary, loading, loadingMessage, prefs } = useStore();
   if (!itinerary) return null;
 
   return (
@@ -36,6 +37,12 @@ export default function ItineraryView() {
         </p>
         <p className="text-sm text-slate-600 leading-relaxed pt-1">{itinerary.summary}</p>
       </div>
+
+      <BookabilityActions
+        itinerary={itinerary}
+        startDate={prefs?.startDate}
+        endDate={prefs?.endDate}
+      />
 
       {itinerary.budgetTotal && itinerary.budgetTotal > 0 && (
         <BudgetProgressBar

@@ -12,6 +12,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { useStore } from "@/lib/store";
 import { DISRUPTION_PRESETS } from "@/lib/constants";
 
+const DISRUPT_MESSAGES = [
+  "Re-routing your day…",
+  "Checking crowd levels…",
+  "Updating local tips…",
+  "Recalculating travel times…",
+  "Rebalancing the budget…",
+];
+
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -27,7 +35,14 @@ export default function DisruptDialog({ open, onOpenChange }: Props) {
   async function handleSubmit() {
     if (!disruption || !itinerary) return;
     onOpenChange(false);
-    setLoading(true, "Adapting to disruption...");
+
+    let msgIdx = 0;
+    setLoading(true, DISRUPT_MESSAGES[0]);
+    const intervalId = setInterval(() => {
+      msgIdx = (msgIdx + 1) % DISRUPT_MESSAGES.length;
+      setLoading(true, DISRUPT_MESSAGES[msgIdx]);
+    }, 2500);
+
     try {
       const res = await fetch("/api/disrupt-itinerary", {
         method: "POST",
@@ -40,6 +55,7 @@ export default function DisruptDialog({ open, onOpenChange }: Props) {
     } catch (err) {
       console.error(err);
     } finally {
+      clearInterval(intervalId);
       setLoading(false);
     }
     setSelected("");
