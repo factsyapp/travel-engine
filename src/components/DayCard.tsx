@@ -2,9 +2,10 @@
 import { Day } from "@/types/itinerary";
 import { useStore } from "@/lib/store";
 import { dayColor } from "@/lib/constants";
-import { AlertTriangle } from "lucide-react";
-import { formatINR } from "@/lib/format";
+import { AlertTriangle, Route } from "lucide-react";
+import { formatINR, formatTravelTime } from "@/lib/format";
 import ActivityItem from "./ActivityItem";
+import TravelConnector from "./itinerary/TravelConnector";
 
 interface Props {
   day: Day;
@@ -42,6 +43,12 @@ export default function DayCard({ day, totalDays, budgetTotal }: Props) {
           <div className="flex-1 min-w-0">
             <p className="font-medium text-slate-900 text-sm truncate">{day.theme}</p>
             <p className="text-xs text-slate-500">{formatINR(day.totalEstimatedCost)}</p>
+            {day.totalTravelMinutes && (
+              <span className="inline-flex items-center gap-0.5 text-xs text-slate-400 mt-0.5">
+                <Route className="w-3 h-3" />
+                {formatTravelTime(day.totalTravelMinutes)} travel
+              </span>
+            )}
           </div>
           <div className="flex items-center gap-2 shrink-0">
             {isOverShare && (
@@ -53,6 +60,15 @@ export default function DayCard({ day, totalDays, budgetTotal }: Props) {
                 Over daily share
               </span>
             )}
+            {day.totalTravelMinutes && day.totalTravelMinutes > 120 && (
+              <span
+                className="inline-flex items-center gap-0.5 bg-amber-100 text-amber-700 text-xs px-1.5 py-0.5 rounded-full"
+                title="Over 2 hours of transit today — consider trimming."
+              >
+                <AlertTriangle className="w-3 h-3" />
+                High travel
+              </span>
+            )}
             <span className="text-xs text-slate-400">
               {day.activities.length} stops
             </span>
@@ -60,9 +76,14 @@ export default function DayCard({ day, totalDays, budgetTotal }: Props) {
         </div>
 
         {isSelected && (
-          <div className="mt-4 space-y-2">
-            {day.activities.map((activity) => (
-              <ActivityItem key={activity.id} activity={activity} dayNumber={day.dayNumber} />
+          <div className="mt-4">
+            {day.activities.map((activity, i) => (
+              <div key={activity.id}>
+                <ActivityItem activity={activity} dayNumber={day.dayNumber} />
+                {i < day.activities.length - 1 && (
+                  <TravelConnector leg={activity.travelToNext} dayColorHex={color.hex} />
+                )}
+              </div>
             ))}
           </div>
         )}
