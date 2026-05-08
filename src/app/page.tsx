@@ -1,21 +1,43 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useStore } from "@/lib/store";
 import TripForm from "@/components/form/TripForm";
 import ItineraryView from "@/components/ItineraryView";
 import MapView from "@/components/MapView";
 import DisruptDialog from "@/components/DisruptDialog";
+import AlertsPanel from "@/components/alerts/AlertsPanel";
 import { Button } from "@/components/ui/button";
-import { Compass, Sparkles, RotateCcw } from "lucide-react";
+import { Compass, Sparkles, RotateCcw, FlaskConical } from "lucide-react";
+import { detectAlerts } from "@/lib/alerts";
+import { computeNowContext } from "@/lib/format";
 
 export default function Home() {
-  const { itinerary, reset } = useStore();
+  const { itinerary, reset, weatherByDay, demoMode, setDemoMode, prefs } = useStore();
   const [disruptOpen, setDisruptOpen] = useState(false);
+  const [prefilledDisruption, setPrefilledDisruption] = useState<string | undefined>(undefined);
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => setTick((t) => t + 1), 60_000);
+    return () => clearInterval(id);
+  }, []);
+
+  // Suppress unused tick warning — it triggers re-render for nowContext
+  void tick;
+
+  function handleAdaptFromAlert(prompt: string) {
+    setPrefilledDisruption(prompt);
+    setDisruptOpen(true);
+  }
+
+  function handleDisruptOpenChange(open: boolean) {
+    setDisruptOpen(open);
+    if (!open) setPrefilledDisruption(undefined);
+  }
 
   if (!itinerary) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50 flex flex-col">
-        {/* Transparent header */}
         <header className="px-6 py-4 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <Compass className="w-5 h-5 text-indigo-600" />
@@ -29,15 +51,11 @@ export default function Home() {
             </span>
           </div>
         </header>
-
-        {/* Decorative blobs */}
         <div className="pointer-events-none fixed inset-0 overflow-hidden">
           <div className="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-indigo-200/30 blur-3xl" />
           <div className="absolute top-1/2 -left-32 w-80 h-80 rounded-full bg-violet-200/25 blur-3xl" />
           <div className="absolute -bottom-32 left-1/2 -translate-x-1/2 w-[40rem] h-64 rounded-full bg-indigo-100/40 blur-3xl" />
         </div>
-
-        {/* Centered form card */}
         <main className="flex-1 flex items-center justify-center px-4 py-8">
           <div className="w-full max-w-2xl bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200/60 shadow-xl shadow-indigo-500/5 p-8 md:p-10">
             <TripForm />
@@ -46,6 +64,21 @@ export default function Home() {
       </div>
     );
   }
+
+  const nowInput = {
+    ...itinerary,
+    startDate: prefs?.startDate,
+    endDate: prefs?.endDate,
+  };
+  let forcedDate: Date | undefined = undefined;
+  if (demoMode && prefs?.startDate) {
+    const d = new Date(prefs.startDate);
+    d.setDate(d.getDate() + 1);
+    d.setHours(11, 30, 0, 0);
+    forcedDate = d;
+  }
+  const nowContext = computeNowContext(nowInput, forcedDate);
+  const alerts = detectAlerts(itinerary, weatherByDay, nowContext);
 
   return (
     <div className="h-screen flex flex-col bg-slate-50">
@@ -56,6 +89,19 @@ export default function Home() {
           <span className="text-xs text-slate-400 ml-1">AI Travel Planning</span>
         </div>
         <div className="flex items-center gap-2">
+          <button
+            onClick={() => setDemoMode(!demoMode)}
+            title={demoMode ? "Demo mode ON — click to disable" : "Enable demo mode (simulates Day 2, 11:30am)"}
+            className={`inline-flex items-center gap-1 text-xs px-2 py-1 rounded-md border transition-colors ${
+              demoMode
+                ? "bg-violet-100 border-violet-300 text-violet-700"
+                : "border-slate-200 text-slate-400 hover:text-slate-600"
+            }`}
+          >
+            <FlaskConical className="w-3 h-3" />
+            Demo
+          </button>
+          <AlertsPanel alerts={alerts} onAdapt={handleAdaptFromAlert} />
           <Button variant="outline" size="sm" onClick={reset}>
             <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
             New trip
@@ -80,7 +126,11 @@ export default function Home() {
         </section>
       </main>
 
-      <DisruptDialog open={disruptOpen} onOpenChange={setDisruptOpen} />
+      <DisruptDialog
+        open={disruptOpen}
+        onOpenChange={handleDisruptOpenChange}
+        prefilledDisruption={prefilledDisruption}
+      />
     </div>
   );
 }

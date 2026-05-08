@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -23,12 +23,24 @@ const DISRUPT_MESSAGES = [
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  prefilledDisruption?: string;
 }
 
-export default function DisruptDialog({ open, onOpenChange }: Props) {
+export default function DisruptDialog({ open, onOpenChange, prefilledDisruption }: Props) {
   const [selected, setSelected] = useState("");
   const [custom, setCustom] = useState("");
   const { itinerary, setItinerary, setLoading } = useStore();
+
+  useEffect(() => {
+    if (open && prefilledDisruption) {
+      setCustom(prefilledDisruption);
+      setSelected("");
+    }
+    if (!open) {
+      setSelected("");
+      setCustom("");
+    }
+  }, [open, prefilledDisruption]);
 
   const disruption = selected || custom.trim();
 
@@ -58,8 +70,6 @@ export default function DisruptDialog({ open, onOpenChange }: Props) {
       clearInterval(intervalId);
       setLoading(false);
     }
-    setSelected("");
-    setCustom("");
   }
 
   return (
