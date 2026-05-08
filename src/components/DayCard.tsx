@@ -2,16 +2,24 @@
 import { Day } from "@/types/itinerary";
 import { useStore } from "@/lib/store";
 import { dayColor } from "@/lib/constants";
+import { AlertTriangle } from "lucide-react";
+import { formatINR } from "@/lib/format";
 import ActivityItem from "./ActivityItem";
 
 interface Props {
   day: Day;
+  totalDays?: number;
+  budgetTotal?: number;
 }
 
-export default function DayCard({ day }: Props) {
+export default function DayCard({ day, totalDays, budgetTotal }: Props) {
   const { selectedDay, setSelectedDay } = useStore();
   const isSelected = selectedDay === day.dayNumber;
   const color = dayColor(day.dayNumber);
+
+  const fairShare = budgetTotal && totalDays ? budgetTotal / totalDays : null;
+  const isOverShare = fairShare !== null && day.totalEstimatedCost > fairShare * 1.3;
+  const percentOver = fairShare ? Math.round(((day.totalEstimatedCost - fairShare) / fairShare) * 100) : 0;
 
   return (
     <div
@@ -33,11 +41,22 @@ export default function DayCard({ day }: Props) {
           </span>
           <div className="flex-1 min-w-0">
             <p className="font-medium text-slate-900 text-sm truncate">{day.theme}</p>
-            <p className="text-xs text-slate-500">${day.totalEstimatedCost.toLocaleString()} / person</p>
+            <p className="text-xs text-slate-500">{formatINR(day.totalEstimatedCost)}</p>
           </div>
-          <span className="text-xs text-slate-400 shrink-0">
-            {day.activities.length} stops
-          </span>
+          <div className="flex items-center gap-2 shrink-0">
+            {isOverShare && (
+              <span
+                className="inline-flex items-center gap-0.5 bg-amber-100 text-amber-700 text-xs px-1.5 py-0.5 rounded-full"
+                title={`This day costs ${formatINR(day.totalEstimatedCost)}, ~${percentOver}% above the daily average of ${formatINR(fairShare!)}.`}
+              >
+                <AlertTriangle className="w-3 h-3" />
+                Over daily share
+              </span>
+            )}
+            <span className="text-xs text-slate-400">
+              {day.activities.length} stops
+            </span>
+          </div>
         </div>
 
         {isSelected && (

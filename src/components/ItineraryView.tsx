@@ -1,6 +1,8 @@
 "use client";
 import { useStore } from "@/lib/store";
+import { formatINR } from "@/lib/format";
 import DayCard from "./DayCard";
+import BudgetProgressBar from "./itinerary/BudgetProgressBar";
 
 export default function ItineraryView() {
   const { itinerary, loading, loadingMessage } = useStore();
@@ -30,10 +32,17 @@ export default function ItineraryView() {
       <div className="space-y-1">
         <h2 className="text-2xl font-semibold tracking-tight">{itinerary.destination}</h2>
         <p className="text-sm text-slate-500">
-          {itinerary.totalDays} days &middot; ${itinerary.totalEstimatedCost.toLocaleString()} est. total
+          {itinerary.totalDays} days &middot; {formatINR(itinerary.totalEstimatedCost)} est. total
         </p>
         <p className="text-sm text-slate-600 leading-relaxed pt-1">{itinerary.summary}</p>
       </div>
+
+      {itinerary.budgetTotal && itinerary.budgetTotal > 0 && (
+        <BudgetProgressBar
+          budgetTotal={itinerary.budgetTotal}
+          totalEstimatedCost={itinerary.totalEstimatedCost}
+        />
+      )}
 
       {itinerary.lastDisruption && (
         <div className="bg-amber-50 border border-amber-200 rounded-lg px-4 py-2.5 text-sm text-amber-800">
@@ -43,7 +52,7 @@ export default function ItineraryView() {
 
       <div className="space-y-3">
         {itinerary.days.map((day) => (
-          <DayCard key={day.dayNumber} day={day} />
+          <DayCard key={day.dayNumber} day={day} totalDays={itinerary.totalDays} budgetTotal={itinerary.budgetTotal} />
         ))}
       </div>
     </div>
