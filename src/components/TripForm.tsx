@@ -17,6 +17,7 @@ export default function TripForm() {
   const [numTravelers, setNumTravelers] = useState(2);
   const [budgetTier, setBudgetTier] = useState<BudgetTier>("mid");
   const [vibes, setVibes] = useState<VibeTag[]>([]);
+  const [pace, setPace] = useState<"relaxed" | "balanced" | "packed">("balanced");
   const [customInstructions, setCustomInstructions] = useState("");
 
   function toggleVibe(vibe: VibeTag) {
@@ -38,6 +39,7 @@ export default function TripForm() {
       numTravelers,
       budgetTier,
       vibes,
+      pace,
       customInstructions: customInstructions.trim() || undefined,
     };
     setPrefs(prefs);
